@@ -136,9 +136,6 @@
         type="text/javascript">
         </script>
 
-    <!-- EmailJS -->
-    <script defer src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-
     <!-- Stripe -->
     <script defer src="https://js.stripe.com/v3/"></script>
 
@@ -146,9 +143,8 @@
         // odpalamy od razu, równolegle z ładowaniem Clerka — nie czekamy do window.load
         const localizationPromise = import('https://esm.sh/@clerk/localizations');
 
-        const EMAILJS_SERVICE_ID = "service_7u6mwah";
-        const EMAILJS_TEMPLATE_ID = "template_7x3bvjb";
-        const EMAILJS_PUBLIC_KEY = "AeDwjeMU-SWzZoXx5";
+        const SEND_LOGIN_CODE_URL = "https://us-central1-medycyna-rodzinna.cloudfunctions.net/sendLoginCode";
+        const VERIFY_LOGIN_CODE_URL = "https://us-central1-medycyna-rodzinna.cloudfunctions.net/verifyLoginCode";
         const CHECK_SUBSCRIPTION_URL = "https://checksubscription-zxtlz2nofa-uc.a.run.app";
         const CREATE_SUBSCRIPTION_URL = "https://us-central1-medycyna-rodzinna.cloudfunctions.net/createSubscription";
         const CREATE_ONE_TIME_URL = "https://us-central1-medycyna-rodzinna.cloudfunctions.net/createOneTimePayment";
@@ -178,46 +174,55 @@
         let selectedPlanKey = "monthly";
         let selectedModeKey = "onetime";
 
-        let generatedCode = null;
-
-        function generateCode() {
-            return Math.floor(1000 + Math.random() * 9000).toString(); // 4 cyfry
+        async function authedPost(url, body) {
+            const token = await Clerk.session.getToken();
+            const res = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+                body: JSON.stringify(body || {}),
+            });
+            let data = {};
+            try { data = await res.json(); } catch (e) { /* pusta odpowiedź */ }
+            return { ok: res.ok, status: res.status, data };
         }
 
         function renderCodeForm(email) {
             document.getElementById('app').innerHTML = `
                 <h2>Sprawdź skrzynkę pocztową</h2>
-                <p>Wysłaliśmy 4-cyfrowy kod na adres: <strong>${email}</strong></p>
+                <p>Wysłaliśmy 4-cyfrowy kod na adres: <strong id="codeEmail"></strong></p>
                 <input type="text" id="codeInput" maxlength="4" placeholder="0000" inputmode="numeric" />
                 <button id="verifyBtn">Zweryfikuj</button>
                 <p class="msg" id="statusMsg"></p>
             `;
-            document.getElementById('verifyBtn').addEventListener('click', () => {
+            document.getElementById('codeEmail').textContent = email;
+            document.getElementById('verifyBtn').addEventListener('click', async () => {
                 const entered = document.getElementById('codeInput').value.trim();
                 const statusMsg = document.getElementById('statusMsg');
-                if (entered === generatedCode) {
-                    sessionStorage.setItem('emailVerified', 'true');
-                    showProtectedContent();
-                } else {
-                    statusMsg.textContent = "Nieprawidłowy kod, spróbuj ponownie.";
+                try {
+                    const r = await authedPost(VERIFY_LOGIN_CODE_URL, { code: entered });
+                    if (r.ok && r.data.ok) {
+                        sessionStorage.setItem('emailVerified', 'true');
+                        showProtectedContent();
+                    } else {
+                        statusMsg.textContent = r.data.error || "Nieprawidłowy kod, spróbuj ponownie.";
+                        statusMsg.className = "msg error";
+                    }
+                } catch (err) {
+                    statusMsg.textContent = "Nie udało się sprawdzić kodu. Spróbuj ponownie.";
                     statusMsg.className = "msg error";
                 }
             });
         }
 
         async function sendVerificationEmail(email) {
-            generatedCode = generateCode();
-            const expiresAt = new Date(Date.now() + 10 * 60000).toLocaleTimeString('pl-PL');
-
             try {
-                await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-                    passcode: generatedCode,
-                    time: expiresAt,
-                    email: email,
-                });
-                renderCodeForm(email);
+                const r = await authedPost(SEND_LOGIN_CODE_URL);
+                if (!r.ok) {
+                    throw new Error(r.data.error || `HTTP ${r.status}`);
+                }
+                renderCodeForm(r.data.email || email);
             } catch (err) {
-                document.getElementById('app').innerHTML = `<p class="error">Błąd wysyłki e-maila: ${err.text || err}</p>`;
+                document.getElementById('app').innerHTML = `<p class="error">Błąd wysyłki e-maila: ${String(err.message || err).replace(/[<>&]/g, '')}</p>`;
             }
         }
 
@@ -399,7 +404,6 @@
             // Stripe/EmailJS ładują się z "defer" — do teraz ich globalne obiekty
             // już istnieją (defer kończy się przed DOMContentLoaded)
             stripeJs = Stripe(STRIPE_PUBLISHABLE_KEY);
-            emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 
             // to zaczęło się ładować równolegle z Clerkiem zaraz na starcie strony
             const { plPL } = await localizationPromise;
