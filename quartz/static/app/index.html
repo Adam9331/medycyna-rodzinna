@@ -262,6 +262,14 @@
                 });
                 const data = await response.json();
 
+                if (data.emailVerificationRequired) {
+                    // serwer nie zna potwierdzenia kodu dla tej sesji — przechodzimy przez kod od nowa
+                    sessionStorage.removeItem('emailVerified');
+                    document.getElementById('app').innerHTML = `<p>Wysyłanie kodu weryfikacyjnego...</p>`;
+                    await sendVerificationEmail(Clerk.user.primaryEmailAddress.emailAddress);
+                    return;
+                }
+
                 if (data.subscriptionActive) {
                     subStatus.textContent = "Twoja subskrypcja jest aktywna — treści premium odblokują się automatycznie.";
                     document.getElementById('subscriptionArea').innerHTML = '';
