@@ -7,7 +7,7 @@
 // nazwa: Olodon Free 1 mg/ml
 // substancja: olopatadyna
 // dawkowanie: 1 kropla do oka 2 × dziennie
-// typ: Rp                      (opcjonalnie: Rp. dodawane tylko gdy podano "typ")
+// typ: Rp                      (opcjonalnie: Rp | Rpw | OTC; Rp./D.S. dodawane tylko dla Rp i Rpw)
 // rp: Rp.                      (opcjonalnie: własny prefiks, domyślnie "Rp.")
 // ds: D.S.                     (opcjonalnie: własny prefiks, domyślnie "D.S.")
 // dawkowanie_recepty: Do oczu, 1 kropla 2 razy dziennie   (opcjonalnie: tekst po D.S.)
@@ -58,12 +58,25 @@ export type Drug = {
   substance: string
   dosing: string
   isRx: boolean
+  kind: DrugKind
   rpPrefix: string
   dsPrefix: string
   rxDosing: string
   info: string[]
   links: Record<LinkKey, string>
   calc: CalcDef | null
+}
+
+// Rp = na receptę, Rpw = z wykazu substancji odurzających/psychotropowych, OTC = bez recepty
+export type DrugKind = "Rp" | "Rpw" | "OTC" | ""
+
+function drugKind(typ: string | undefined): DrugKind {
+  const t = (typ || "").trim().toLowerCase().replace(/[.\s]/g, "")
+  if (!t) return ""
+  if (t.startsWith("rpw")) return "Rpw"
+  if (t.startsWith("rp")) return "Rp"
+  if (t === "otc" || t.startsWith("bezrecepty")) return "OTC"
+  return ""
 }
 
 export type Recommendations = { title: string; body: string }
@@ -317,7 +330,8 @@ export function parseDrug(src: string): Drug | null {
   }
   if (!f.nazwa) return null
 
-  const isRx = !!f.typ && /^rp/i.test(f.typ)
+  const kind = drugKind(f.typ)
+  const isRx = kind === "Rp" || kind === "Rpw"
   const links = {} as Record<LinkKey, string>
   for (const k of LINK_KEYS) {
     const custom = f[k] ? safeUrl(f[k]) : null
@@ -377,6 +391,7 @@ export function parseDrug(src: string): Drug | null {
     dosing: f.dawkowanie || "",
     route: f.droga || "",
     isRx,
+    kind,
     rpPrefix: f.rp || "Rp.",
     dsPrefix: f.ds || "D.S.",
     rxDosing: f.dawkowanie_recepty || f.dawkowanie || "",
@@ -610,7 +625,16 @@ export function buildDrug(d: Drug): HTMLElement {
   // nagłówek: [Rp.] nazwa + substancja  |  Kopiuj (cała recepta)
   const head = el("div", "mr-drug-head")
   const titleBox = el("div", "mr-drug-title")
-  if (d.isRx) titleBox.appendChild(el("span", "mr-drug-badge", d.rpPrefix))
+  if (d.kind === "Rp") titleBox.appendChild(el("span", "mr-drug-badge", d.rpPrefix))
+  else if (d.kind === "Rpw") {
+    const b = el("span", "mr-drug-badge mr-drug-badge--rpw", "Rpw")
+    b.title = "Lek z wykazu substancji odurzających / psychotropowych (recepta Rpw)"
+    titleBox.appendChild(b)
+  } else if (d.kind === "OTC") {
+    const b = el("span", "mr-drug-badge mr-drug-badge--otc", "OTC")
+    b.title = "Lek bez recepty"
+    titleBox.appendChild(b)
+  }
   const titles = el("div", "mr-drug-titles")
   const nameRow = el("div", "mr-drug-namerow")
   nameRow.appendChild(el("h4", "mr-drug-name", d.name))

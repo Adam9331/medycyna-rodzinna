@@ -1,7 +1,9 @@
+"use strict";
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __export = (target, all) => {
   for (var name in all)
     __defProp(target, name, { get: all[name], enumerable: true });
@@ -15,8 +17,9 @@ var __copyProps = (to, from, except, desc) => {
   return to;
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
-// ../../mnt/attach/outputs/quartz/obsidian-plugin/mr-skala/src/main.ts
+// src/main.ts
 var main_exports = {};
 __export(main_exports, {
   default: () => MrSkalaPlugin
@@ -24,7 +27,7 @@ __export(main_exports, {
 module.exports = __toCommonJS(main_exports);
 var import_obsidian = require("obsidian");
 
-// ../../mnt/attach/outputs/quartz/obsidian-plugin/mr-skala/src/skala-core.ts
+// src/skala-core.ts
 var DEFAULT_NOTE = "Narz\u0119dzie ma charakter pomocniczy i nie zast\u0119puje oceny klinicznej ani decyzji lekarza.";
 var COLORS = ["zielony", "zolty", "pomaranczowy", "czerwony"];
 var uid = 0;
@@ -132,12 +135,13 @@ function parseScale(src) {
   return scale;
 }
 function pushBand(scale, min, max, rest) {
+  var _a;
   const parts = rest.split("|").map((x) => x.trim());
   let color = "";
   if (parts.length >= 3 && COLORS.includes(parts[parts.length - 1].toLowerCase())) {
     color = parts.pop().toLowerCase();
   }
-  scale.bands.push({ min, max, label: parts[0] ?? "", desc: parts.slice(1).join(" | "), color });
+  scale.bands.push({ min, max, label: (_a = parts[0]) != null ? _a : "", desc: parts.slice(1).join(" | "), color });
 }
 function assignColors(bands) {
   const n = bands.length;
@@ -173,7 +177,8 @@ function printScale(root, title, blank) {
   const src = root.querySelectorAll("input[type=radio]");
   const dst = clone.querySelectorAll("input[type=radio]");
   dst.forEach((d, i) => {
-    if (!blank && src[i]?.checked) d.setAttribute("checked", "");
+    var _a;
+    if (!blank && ((_a = src[i]) == null ? void 0 : _a.checked)) d.setAttribute("checked", "");
     else d.removeAttribute("checked");
   });
   if (blank) clone.classList.add("mr-skala--blank");
@@ -223,6 +228,7 @@ function buildScoring(scale) {
   result.hidden = true;
   const status = el("p", "mr-skala-status");
   function update() {
+    var _a;
     const done = answers.filter((a) => a !== null).length;
     const total = answers.length;
     bar.style.width = `${done / total * 100}%`;
@@ -232,11 +238,11 @@ function buildScoring(scale) {
       return;
     }
     status.textContent = `Odpowiedziano na wszystkie pytania (${total})`;
-    const score = answers.reduce((s, a) => s + (a ?? 0), 0);
+    const score = answers.reduce((s, a) => s + (a != null ? a : 0), 0);
     const band = scale.bands.find((b) => score >= b.min && score <= b.max);
     result.replaceChildren();
     result.hidden = false;
-    result.dataset.color = band?.color ?? "zolty";
+    result.dataset.color = (_a = band == null ? void 0 : band.color) != null ? _a : "zolty";
     result.appendChild(el("div", "mr-skala-score", `Wynik: ${score} / ${max} pkt`));
     if (band) {
       const label = el("div", "mr-skala-band");
@@ -389,9 +395,10 @@ function buildCriteria(scale) {
     body.appendChild(section);
   });
   function critState(crit, a) {
+    var _a;
     const yes = a.filter((x) => x === true).length;
     const unknown = a.filter((x) => x === null).length;
-    const need = crit.min ?? crit.items.length;
+    const need = (_a = crit.min) != null ? _a : crit.items.length;
     if (yes >= need) return { state: "met", yes };
     if (yes + unknown < need) return { state: "unmet", yes };
     return { state: "pending", yes };
@@ -459,7 +466,7 @@ function buildCriteria(scale) {
   return root;
 }
 
-// ../../mnt/attach/outputs/quartz/obsidian-plugin/mr-skala/src/sekcje.ts
+// src/sekcje.ts
 var MIN_HEADINGS = 2;
 var SIZER = ".markdown-preview-view .markdown-preview-sizer";
 var SKIP_CONTAINER = ".markdown-embed, .hover-popover, .popover, .canvas-node";
@@ -477,12 +484,14 @@ function indicators(sizer) {
   return Array.from(sizer.querySelectorAll(INDICATOR));
 }
 function isCollapsed(ind) {
-  return ind.classList.contains("is-collapsed") || !!ind.parentElement?.classList.contains("is-collapsed");
+  var _a;
+  return ind.classList.contains("is-collapsed") || !!((_a = ind.parentElement) == null ? void 0 : _a.classList.contains("is-collapsed"));
 }
 function keyOf(ind) {
+  var _a, _b;
   const h = ind.closest("[data-heading]");
-  const text = (h && h.getAttribute("data-heading") || ind.parentElement?.textContent || "").trim();
-  const tag = ind.closest("h1,h2,h3,h4,h5,h6")?.tagName || "";
+  const text = (h && h.getAttribute("data-heading") || ((_a = ind.parentElement) == null ? void 0 : _a.textContent) || "").trim();
+  const tag = ((_b = ind.closest("h1,h2,h3,h4,h5,h6")) == null ? void 0 : _b.tagName) || "";
   return `${tag}:${text}`;
 }
 function applyDefault(sizer) {
@@ -501,7 +510,7 @@ function applyDefault(sizer) {
 function ensureBar(sizer, count) {
   const existing = sizer.querySelector(".mr-sec-bar");
   if (count < MIN_HEADINGS) {
-    existing?.remove();
+    existing == null ? void 0 : existing.remove();
     return;
   }
   if (existing) return;
@@ -537,11 +546,13 @@ function startSections(plugin, isEnabled) {
   const app = plugin.app;
   let scheduled = false;
   const enableNativeFolding = () => {
+    var _a, _b, _c, _d, _e, _f, _g;
     try {
-      if (app.vault?.getConfig?.("foldHeading") !== true) {
-        app.vault?.setConfig?.("foldHeading", true);
-        app.workspace?.getLeavesOfType?.("markdown")?.forEach((l) => {
-          l.view?.previewMode?.rerender?.(true);
+      if (((_b = (_a = app.vault) == null ? void 0 : _a.getConfig) == null ? void 0 : _b.call(_a, "foldHeading")) !== true) {
+        (_d = (_c = app.vault) == null ? void 0 : _c.setConfig) == null ? void 0 : _d.call(_c, "foldHeading", true);
+        (_g = (_f = (_e = app.workspace) == null ? void 0 : _e.getLeavesOfType) == null ? void 0 : _f.call(_e, "markdown")) == null ? void 0 : _g.forEach((l) => {
+          var _a2, _b2, _c2;
+          (_c2 = (_b2 = (_a2 = l.view) == null ? void 0 : _a2.previewMode) == null ? void 0 : _b2.rerender) == null ? void 0 : _c2.call(_b2, true);
         });
       }
     } catch (e) {
@@ -591,7 +602,15 @@ function startSections(plugin, isEnabled) {
   };
 }
 
-// ../../mnt/attach/outputs/quartz/obsidian-plugin/mr-skala/src/lek-core.ts
+// src/lek-core.ts
+function drugKind(typ) {
+  const t = (typ || "").trim().toLowerCase().replace(/[.\s]/g, "");
+  if (!t) return "";
+  if (t.startsWith("rpw")) return "Rpw";
+  if (t.startsWith("rp")) return "Rp";
+  if (t === "otc" || t.startsWith("bezrecepty")) return "OTC";
+  return "";
+}
 var LINK_HOMES = {
   zamienniki: "https://zamienniki.pharmindex.pl/",
   refundacja: "https://bartoszmowi.pl/drugs",
@@ -660,7 +679,7 @@ function safeUrl(raw) {
     const u = new URL(raw.trim());
     if (u.protocol !== "https:" && u.protocol !== "http:") return null;
     return u.toString();
-  } catch {
+  } catch (e) {
     return null;
   }
 }
@@ -690,7 +709,7 @@ async function copyText(text) {
       await navigator.clipboard.writeText(text);
       return true;
     }
-  } catch {
+  } catch (e) {
   }
   try {
     const ta = document.createElement("textarea");
@@ -703,7 +722,7 @@ async function copyText(text) {
     const ok = document.execCommand("copy");
     ta.remove();
     return ok;
-  } catch {
+  } catch (e) {
     return false;
   }
 }
@@ -789,7 +808,8 @@ function parseDrug(src) {
     if (!(key in f)) f[key] = m[2].trim();
   }
   if (!f.nazwa) return null;
-  const isRx = !!f.typ && /^rp/i.test(f.typ);
+  const kind = drugKind(f.typ);
+  const isRx = kind === "Rp" || kind === "Rpw";
   const links = {};
   for (const k of LINK_KEYS) {
     const custom = f[k] ? safeUrl(f[k]) : null;
@@ -847,6 +867,7 @@ function parseDrug(src) {
     dosing: f.dawkowanie || "",
     route: f.droga || "",
     isRx,
+    kind,
     rpPrefix: f.rp || "Rp.",
     dsPrefix: f.ds || "D.S.",
     rxDosing: f.dawkowanie_recepty || f.dawkowanie || "",
@@ -1031,7 +1052,16 @@ function buildDrug(d) {
   const root = el2("article", "mr-drug");
   const head = el2("div", "mr-drug-head");
   const titleBox = el2("div", "mr-drug-title");
-  if (d.isRx) titleBox.appendChild(el2("span", "mr-drug-badge", d.rpPrefix));
+  if (d.kind === "Rp") titleBox.appendChild(el2("span", "mr-drug-badge", d.rpPrefix));
+  else if (d.kind === "Rpw") {
+    const b = el2("span", "mr-drug-badge mr-drug-badge--rpw", "Rpw");
+    b.title = "Lek z wykazu substancji odurzaj\u0105cych / psychotropowych (recepta Rpw)";
+    titleBox.appendChild(b);
+  } else if (d.kind === "OTC") {
+    const b = el2("span", "mr-drug-badge mr-drug-badge--otc", "OTC");
+    b.title = "Lek bez recepty";
+    titleBox.appendChild(b);
+  }
   const titles = el2("div", "mr-drug-titles");
   const nameRow = el2("div", "mr-drug-namerow");
   nameRow.appendChild(el2("h4", "mr-drug-name", d.name));
@@ -1377,7 +1407,6 @@ function buildCalculator(d, def, id) {
     copyRx.disabled = res.blocked;
     readyText.classList.toggle("is-blocked", res.blocked);
   }
-  void hasConcDef;
   update();
   return panel;
 }
@@ -1452,11 +1481,14 @@ function buildRecommendations(r) {
   return root;
 }
 
-// ../../mnt/attach/outputs/quartz/obsidian-plugin/mr-skala/src/main.ts
+// src/main.ts
 var MrSkalaPlugin = class extends import_obsidian.Plugin {
-  settings = { ramki: true };
-  refreshSections = () => {
-  };
+  constructor() {
+    super(...arguments);
+    __publicField(this, "settings", { ramki: true });
+    __publicField(this, "refreshSections", () => {
+    });
+  }
   async onload() {
     this.settings = Object.assign({ ramki: true }, await this.loadData());
     const sec = startSections(this, () => this.settings.ramki);
@@ -1489,9 +1521,9 @@ var MrSkalaPlugin = class extends import_obsidian.Plugin {
   }
 };
 var MrSkalaSettingTab = class extends import_obsidian.PluginSettingTab {
-  plugin;
   constructor(plugin) {
     super(plugin.app, plugin);
+    __publicField(this, "plugin");
     this.plugin = plugin;
   }
   display() {

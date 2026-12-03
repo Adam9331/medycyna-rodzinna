@@ -459,6 +459,19 @@
   line-height: 1.2 !important;
 }
 
+.mr-drug-badge--rpw {
+  border-color: #d9534f !important;
+  color: #b52b27 !important;
+  background: rgba(217, 83, 79, 0.08) !important;
+}
+
+.mr-drug-badge--otc {
+  border-color: #4caf7a !important;
+  color: #2e7d4f !important;
+  background: rgba(76, 175, 122, 0.08) !important;
+}
+
+
 .mr-ico {
   flex: none !important;
   width: 1.05em !important;

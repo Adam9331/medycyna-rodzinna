@@ -880,6 +880,19 @@ footer p:first-of-type {
     line-height: 1.2;
 }
 
+.mr-drug-badge--rpw {
+    border-color: #d9534f;
+    color: #b52b27;
+    background: rgba(217, 83, 79, 0.08);
+}
+
+.mr-drug-badge--otc {
+    border-color: #4caf7a;
+    color: #2e7d4f;
+    background: rgba(76, 175, 122, 0.08);
+}
+
+
 .mr-ico {
     flex: none;
     width: 1.05em;

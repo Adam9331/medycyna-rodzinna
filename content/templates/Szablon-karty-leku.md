@@ -12,7 +12,7 @@ W notatce wstaw blok kodu z językiem `lek` (karta leku) albo `zalecenia` (karta
 | `nazwa:` | **wymagane** – nazwa handlowa z mocą |
 | `substancja:` | substancja czynna (mniejsza czcionka) |
 | `dawkowanie:` | tekst dawkowania widoczny zawsze (`**pogrubienie**` działa) |
-| `typ: Rp` | dodaje „Rp.” i „D.S.” do recepty; **bez tego pola nie ma prefiksów** |
+| `typ:` | `Rp` – plakietka „Rp.” + prefiksy „Rp.” i „D.S.” w recepcie; `Rpw` – czerwona plakietka „Rpw” + te same prefiksy; `OTC` – zielona plakietka „OTC”, bez prefiksów. **Bez tego pola nie ma plakietki ani prefiksów** |
 | `rp:` / `ds:` | własne prefiksy (domyślnie `Rp.` i `D.S.`) |
 | `dawkowanie_recepty:` | tekst po D.S., jeśli ma być inny niż `dawkowanie` |
 | `zamienniki:` | opcjonalne – buduje się samo z nazwy handlowej (bez mocy): indeks.mp.pl z wpisaną nazwą (jedno kliknięcie „Szukaj”) |
