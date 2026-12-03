@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-12-02T18:45:01.561Z
-modified: 2026-12-03T08:00:02.316Z
-published: 2026-12-03T08:00:02.316Z
+modified: 2026-12-03T19:09:34.647Z
+published: 2026-12-03T19:09:34.647Z
 ---
 
 # Zaparcia
@@ -62,6 +62,33 @@ wskazowka: Podejrzenie dyssynergii (zwłaszcza ewakuacja palcem, wrażenie przes
 
 > [!warning] Red flags
 > **Red flags / kiedy kierować:** nowe zaparcie >50 r.ż., krew w stolcu, niedokrwistość, utrata masy ciała, wywiad rodzinny w kierunku raka jelita grubego, nagła zmiana rytmu wypróżnień, objawy niedrożności
+
+```badanie
+tytul: Badanie fizykalne
+grupa: Parametry [wiele]
+- Akcja serca miarowa | Akcja serca miarowa,tony głośne czyste
+- RR | Ciśnienie tętnicze {120/80} mmHg.
+- tętno | Tętno {} 
+- saturacja | SpO2 {} %.
+- brzuch miękki | brzuch miekki niebolesny,bez objawów otrzewnowych
+```
+
+```badanie
+tytul: Badanie fizykalne
+zestaw: Standardowy | miękki, niebolesny, ujemne, RR=120/80, tętno=72
+grupa: Brzuch
+- miękki | Brzuch miękki,
+- twardy | Brzuch twardy,
+grupa: Bolesność
+- niebolesny | niebolesny.
+- bolesny | bolesny uciskowo.
+grupa: Objawy otrzewnowe
+- ujemne | Objawy otrzewnowe ujemne.
+- dodatnie | Objawy otrzewnowe dodatnie.
+grupa: Parametry [wiele]
+- RR | Ciśnienie tętnicze {120/80} mmHg.
+- tętno | Tętno {} /min.
+```
 
 ## Kluczowe punkty
 
@@ -273,6 +300,36 @@ informacje:
 - dbać o nawodnienie (zwłaszcza dzieci i osoby starsze); przy długim stosowaniu ryzyko hipokaliemii
 - przeciwwskazania: niedrożność, ostre stany brzuszne, ciężkie odwodnienie, choroby zapalne jelit
 - w połączeniu z cytrynianem magnezu stosowany do przygotowania jelita przed kolonoskopią (np. Citrafleet, Picoprep)
+```
+
+```lek
+nazwa: Ulgix Laxi 50 mg
+substancja: dokuzynian sodowy
+dawkowanie: 1–4 kaps./d (50–200 mg)
+typ: OTC
+informacje:
+- kapsułki miękkie 50 mg; lek zmiękczający masy kałowe (środek powierzchniowo czynny)
+- dzieci 6–12 lat: 1–2 kaps./d (50–100 mg); <6 lat – nie zalecany
+- działa po 1–3 dniach
+- dobry tam, gdzie trzeba uniknąć parcia: hemoroidy, szczelina odbytu, po zabiegach
+- słabo skuteczny w monoterapii zaparcia przewlekłego i opioidowego
+- nie stosować dłużej niż 7–10 dni bez konsultacji – możliwe przyzwyczajenie
+- nie łączyć z parafiną płynną (zwiększa wchłanianie olejów mineralnych i innych leków)
+- nie zaleca się podczas karmienia piersią
+- przeciwwskazania: niedrożność, ostre stany brzuszne
+```
+
+```lek
+nazwa: Laxol 100 mg
+substancja: dokuzynian sodowy
+dawkowanie: 1 czopek 2 × dz.
+typ: OTC
+informacje:
+- czopki doodbytnicze 100 mg; dorośli i młodzież >12 lat
+- tylko krótkotrwale w zaparciu
+- nie łączyć z parafiną płynną
+- działania niepożądane: ból i pieczenie odbytu, biegunka, obrzęk śluzówki odbytnicy, krwawienie z odbytu
+- przeciwwskazania: niedrożność, ostre stany brzuszne, choroby odbytnicy z krwawieniem
 ```
 
 ## Praktyka w gabinecie
