@@ -1,7 +1,14 @@
 import { Plugin, PluginSettingTab, Setting } from "obsidian"
 import { parseScale, build } from "./skala-core"
 import { startSections } from "./sekcje"
-import { parseDrug, buildDrug, parseRecommendations, buildRecommendations } from "./lek-core"
+import {
+  parseDrug,
+  buildDrug,
+  parseRecommendations,
+  buildRecommendations,
+  parseExam,
+  buildExam,
+} from "./lek-core"
 
 type Settings = { ramki: boolean }
 
@@ -42,6 +49,16 @@ export default class MrSkalaPlugin extends Plugin {
         return
       }
       el.appendChild(buildRecommendations(rec))
+    })
+
+    // kafelki badania / wywiadu: klik w kafelek dokłada całe zdanie do tekstu do skopiowania
+    this.registerMarkdownCodeBlockProcessor("badanie", (source, el) => {
+      const exam = parseExam(source)
+      if (!exam) {
+        el.createEl("pre", { text: "Puste badanie: dodaj grupy („grupa: ...”) i kafelki („- etykieta | zdanie”)." })
+        return
+      }
+      el.appendChild(buildExam(exam))
     })
   }
 }

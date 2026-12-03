@@ -3,7 +3,6 @@ var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __export = (target, all) => {
   for (var name in all)
     __defProp(target, name, { get: all[name], enumerable: true });
@@ -17,9 +16,8 @@ var __copyProps = (to, from, except, desc) => {
   return to;
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
-var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
-// src/main.ts
+// main.ts
 var main_exports = {};
 __export(main_exports, {
   default: () => MrSkalaPlugin
@@ -27,7 +25,7 @@ __export(main_exports, {
 module.exports = __toCommonJS(main_exports);
 var import_obsidian = require("obsidian");
 
-// src/skala-core.ts
+// skala-core.ts
 var DEFAULT_NOTE = "Narz\u0119dzie ma charakter pomocniczy i nie zast\u0119puje oceny klinicznej ani decyzji lekarza.";
 var COLORS = ["zielony", "zolty", "pomaranczowy", "czerwony"];
 var uid = 0;
@@ -466,7 +464,7 @@ function buildCriteria(scale) {
   return root;
 }
 
-// src/sekcje.ts
+// sekcje.ts
 var MIN_HEADINGS = 2;
 var SIZER = ".markdown-preview-view .markdown-preview-sizer";
 var SKIP_CONTAINER = ".markdown-embed, .hover-popover, .popover, .canvas-node";
@@ -602,7 +600,7 @@ function startSections(plugin, isEnabled) {
   };
 }
 
-// src/lek-core.ts
+// lek-core.ts
 function drugKind(typ) {
   const t = (typ || "").trim().toLowerCase().replace(/[.\s]/g, "");
   if (!t) return "";
@@ -1407,6 +1405,7 @@ function buildCalculator(d, def, id) {
     copyRx.disabled = res.blocked;
     readyText.classList.toggle("is-blocked", res.blocked);
   }
+  void hasConcDef;
   update();
   return panel;
 }
@@ -1480,14 +1479,256 @@ function buildRecommendations(r) {
   root.appendChild(body);
   return root;
 }
+var EXAM_FIELD = /\{([^{}]*)\}/g;
+var EXAM_BLANK = "___";
+function parseExam(src) {
+  const out = { title: "", lines: false, groups: [], presets: [] };
+  let cur = null;
+  for (const raw of src.replace(/\r\n/g, "\n").split("\n")) {
+    const line = raw.trim();
+    if (!line) continue;
+    let m = line.match(/^tytu[lł]\s*:\s*(.*)$/i);
+    if (m) {
+      out.title = m[1].trim();
+      continue;
+    }
+    m = line.match(/^format\s*:\s*(.*)$/i);
+    if (m) {
+      out.lines = /^(linie|lines|akapity|osobno)/i.test(m[1].trim());
+      continue;
+    }
+    m = line.match(/^(?:zestaw|preset)\s*:\s*(.*)$/i);
+    if (m) {
+      const bar = m[1].indexOf("|");
+      if (bar > 0) {
+        const name = m[1].slice(0, bar).trim();
+        const items = [];
+        for (const part of m[1].slice(bar + 1).split(",")) {
+          const t = part.trim();
+          if (!t) continue;
+          const eq = t.indexOf("=");
+          if (eq >= 0) {
+            items.push({
+              label: t.slice(0, eq).trim(),
+              values: t.slice(eq + 1).split(";").map((v) => v.trim())
+            });
+          } else {
+            items.push({ label: t, values: [] });
+          }
+        }
+        if (name && items.length) out.presets.push({ name, items });
+      }
+      continue;
+    }
+    m = line.match(/^grupa\s*:\s*(.*)$/i);
+    if (m) {
+      let name = m[1].trim();
+      let multi = false;
+      const mm = name.match(/\s*[\[(]\s*(wiele|multi|kilka)\s*[\])]\s*$/i);
+      if (mm) {
+        multi = true;
+        name = name.slice(0, mm.index).trim();
+      }
+      cur = { title: name, multi, tiles: [] };
+      out.groups.push(cur);
+      continue;
+    }
+    m = line.match(/^[-*]\s+(.*)$/);
+    if (m) {
+      const body = m[1];
+      const bar = body.indexOf("|");
+      const label = (bar >= 0 ? body.slice(0, bar) : body).trim();
+      const text = (bar >= 0 ? body.slice(bar + 1) : body).trim();
+      if (!label || !text) continue;
+      const hints = Array.from(text.matchAll(EXAM_FIELD), (h) => h[1].trim());
+      if (!cur) {
+        cur = { title: "", multi: false, tiles: [] };
+        out.groups.push(cur);
+      }
+      cur.tiles.push({ label, text, hints });
+    }
+  }
+  out.groups = out.groups.filter((g) => g.tiles.length > 0);
+  return out.groups.length ? out : null;
+}
+function buildExam(x) {
+  const root = el2("article", "mr-rec mr-exam");
+  const head = el2("div", "mr-rec-head");
+  head.appendChild(el2("h4", "mr-rec-title", x.title || "Badanie"));
+  root.appendChild(head);
+  const presetBar = el2("div", "mr-exam-presets");
+  if (x.presets.length) {
+    presetBar.appendChild(el2("span", "mr-exam-presets-title", "Zestawy:"));
+    root.appendChild(presetBar);
+  }
+  const selected = x.groups.map(() => /* @__PURE__ */ new Set());
+  const values = x.groups.map((g) => g.tiles.map((t) => t.hints.map(() => "")));
+  const out = el2("div", "mr-exam-out");
+  const placeholder = "Kliknij kafelki \u2014 tekst z\u0142o\u017Cy si\u0119 tutaj.";
+  const tileText = (gi, ti) => {
+    let k = 0;
+    return x.groups[gi].tiles[ti].text.replace(EXAM_FIELD, () => {
+      const v = (values[gi][ti][k++] || "").trim();
+      return v || EXAM_BLANK;
+    });
+  };
+  const composed = () => {
+    const parts = [];
+    x.groups.forEach((g, gi) => {
+      g.tiles.forEach((_t, ti) => {
+        if (selected[gi].has(ti)) parts.push(tileText(gi, ti));
+      });
+    });
+    return parts.join(x.lines ? "\n" : " ");
+  };
+  const copyBtn = makeCopyButton(
+    "Kopiuj",
+    () => {
+      const t = composed();
+      return t ? t : null;
+    },
+    "mr-drug-btn",
+    "copy",
+    true
+  );
+  const clearBtn = el2("button", "mr-drug-btn", "Wyczy\u015B\u0107");
+  clearBtn.type = "button";
+  const ui = [];
+  const update = () => {
+    const text = composed();
+    out.textContent = "";
+    if (!text) {
+      out.classList.add("is-empty");
+      out.appendChild(document.createTextNode(placeholder));
+    } else {
+      out.classList.remove("is-empty");
+      const lines = x.lines ? text.split("\n") : [text];
+      lines.forEach((l) => out.appendChild(el2("p", "mr-rec-line", l)));
+    }
+    copyBtn.disabled = !text;
+    clearBtn.disabled = !text;
+    ui.forEach(
+      (row, gi) => row.forEach((u, ti) => {
+        const on = selected[gi].has(ti);
+        u.btn.classList.toggle("is-on", on);
+        u.btn.setAttribute("aria-pressed", String(on));
+        u.inputs.forEach((inp) => {
+          inp.hidden = !on;
+        });
+      })
+    );
+  };
+  const norm = (v) => v.trim().toLowerCase();
+  const applyPreset = (pr) => {
+    const hits = [];
+    pr.items.forEach((it) => {
+      x.groups.forEach(
+        (g, gi) => g.tiles.forEach((t, ti) => {
+          if (norm(t.label) === norm(it.label)) hits.push({ gi, ti, values: it.values });
+        })
+      );
+    });
+    if (!hits.length) return;
+    new Set(hits.map((h) => h.gi)).forEach((gi) => selected[gi].clear());
+    hits.forEach(({ gi, ti, values: vals }) => {
+      if (!x.groups[gi].multi) selected[gi].clear();
+      selected[gi].add(ti);
+      vals.forEach((v, k) => {
+        if (k < values[gi][ti].length) {
+          values[gi][ti][k] = v;
+          ui[gi][ti].inputs[k].value = v;
+        }
+      });
+    });
+    update();
+  };
+  x.presets.forEach((pr) => {
+    const b = el2("button", "mr-drug-btn mr-exam-preset", pr.name);
+    b.type = "button";
+    b.title = pr.items.map((i) => i.label).join(", ");
+    b.addEventListener("click", () => applyPreset(pr));
+    presetBar.appendChild(b);
+  });
+  x.groups.forEach((g, gi) => {
+    const box = el2("div", "mr-exam-group");
+    if (g.title) box.appendChild(el2("div", "mr-exam-group-title", g.title));
+    const tiles = el2("div", "mr-exam-tiles");
+    const row = [];
+    g.tiles.forEach((t, ti) => {
+      const wrap = el2("span", "mr-exam-tilewrap");
+      const b = el2("button", "mr-exam-tile", t.label);
+      b.type = "button";
+      b.title = t.text;
+      b.setAttribute("aria-pressed", "false");
+      wrap.appendChild(b);
+      const inputs = t.hints.map((hint, k) => {
+        const inp = el2("input", "mr-exam-input");
+        inp.type = "text";
+        inp.hidden = true;
+        inp.placeholder = hint;
+        inp.setAttribute("aria-label", `${t.label} \u2014 pole ${k + 1}`);
+        inp.value = values[gi][ti][k];
+        inp.addEventListener("input", () => {
+          values[gi][ti][k] = inp.value;
+          update();
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            inp.blur();
+          }
+        });
+        wrap.appendChild(inp);
+        return inp;
+      });
+      b.addEventListener("click", () => {
+        const set = selected[gi];
+        if (set.has(ti)) {
+          set.delete(ti);
+        } else {
+          if (!g.multi) set.clear();
+          set.add(ti);
+        }
+        update();
+        if (set.has(ti) && inputs.length) inputs[0].focus();
+      });
+      tiles.appendChild(wrap);
+      row.push({ btn: b, inputs });
+    });
+    ui.push(row);
+    box.appendChild(tiles);
+    root.appendChild(box);
+  });
+  clearBtn.addEventListener("click", () => {
+    selected.forEach((s) => s.clear());
+    values.forEach(
+      (g, gi) => g.forEach(
+        (v, ti) => v.forEach((_x, k) => {
+          values[gi][ti][k] = "";
+          ui[gi][ti].inputs[k].value = "";
+        })
+      )
+    );
+    update();
+  });
+  const bar = el2("div", "mr-exam-bar");
+  bar.appendChild(out);
+  const actions = el2("div", "mr-rec-actions mr-exam-actions");
+  actions.appendChild(copyBtn);
+  actions.appendChild(clearBtn);
+  bar.appendChild(actions);
+  root.appendChild(bar);
+  update();
+  return root;
+}
 
-// src/main.ts
+// main.ts
 var MrSkalaPlugin = class extends import_obsidian.Plugin {
   constructor() {
     super(...arguments);
-    __publicField(this, "settings", { ramki: true });
-    __publicField(this, "refreshSections", () => {
-    });
+    this.settings = { ramki: true };
+    this.refreshSections = () => {
+    };
   }
   async onload() {
     this.settings = Object.assign({ ramki: true }, await this.loadData());
@@ -1518,12 +1759,19 @@ var MrSkalaPlugin = class extends import_obsidian.Plugin {
       }
       el3.appendChild(buildRecommendations(rec));
     });
+    this.registerMarkdownCodeBlockProcessor("badanie", (source, el3) => {
+      const exam = parseExam(source);
+      if (!exam) {
+        el3.createEl("pre", { text: "Puste badanie: dodaj grupy (\u201Egrupa: ...\u201D) i kafelki (\u201E- etykieta | zdanie\u201D)." });
+        return;
+      }
+      el3.appendChild(buildExam(exam));
+    });
   }
 };
 var MrSkalaSettingTab = class extends import_obsidian.PluginSettingTab {
   constructor(plugin) {
     super(plugin.app, plugin);
-    __publicField(this, "plugin");
     this.plugin = plugin;
   }
   display() {

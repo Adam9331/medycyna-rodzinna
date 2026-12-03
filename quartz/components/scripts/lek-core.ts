@@ -1126,3 +1126,291 @@ export function buildRecommendations(r: Recommendations): HTMLElement {
   root.appendChild(body)
   return root
 }
+
+/* ───────────── kafelki badania (```badanie) ─────────────
+//
+// SKŁADNIA:
+// ```badanie
+// tytul: Badanie fizykalne
+// format: linie                (opcjonalnie: linie = każde zdanie w nowej linii; domyślnie zdania w jednym akapicie)
+// grupa: Akcja serca
+// - miarowa | Czynność serca miarowa, tony czyste.
+// - niemiarowa | Czynność serca niemiarowa.
+// grupa: Neurologiczne [wiele]  (domyślnie w grupie wybiera się jeden kafelek; [wiele] = można kilka)
+// - bez ubytków | Badanie neurologiczne bez ubytków ogniskowych.
+// grupa: Parametry [wiele]
+// - RR | Ciśnienie tętnicze {120/80} mmHg.   ({...} = pole do wpisania; tekst w nawiasie to podpowiedź)
+// - tętno | Tętno {} /min, miarowe.           ({} = puste pole; może być kilka pól w jednym zdaniu)
+// ```
+// zestaw: Standardowy | miękki, niebolesny, RR=135/85, tętno=72;98
+//                              (zestaw = jedno kliknięcie zaznacza wiele kafelków po etykietach, rozdzielonych przecinkami;
+//                               „etykieta=wartość” wpisuje też pola, kilka pól rozdzielasz średnikiem)
+// Kafelek: „krótka etykieta | całe zdanie”. Bez „|” etykieta jest też zdaniem.
+// Puste pole w gotowym tekście wyświetla się jako „___”.
+// Zestaw nadpisuje tylko te grupy, w których zaznacza kafelki — pozostałe zostają bez zmian.
+*/
+
+export type ExamTile = { label: string; text: string; hints: string[] }
+export type ExamGroup = { title: string; multi: boolean; tiles: ExamTile[] }
+export type ExamPresetItem = { label: string; values: string[] }
+export type ExamPreset = { name: string; items: ExamPresetItem[] }
+export type Exam = { title: string; lines: boolean; groups: ExamGroup[]; presets: ExamPreset[] }
+
+const EXAM_FIELD = /\{([^{}]*)\}/g
+const EXAM_BLANK = "___"
+
+export function parseExam(src: string): Exam | null {
+  const out: Exam = { title: "", lines: false, groups: [], presets: [] }
+  let cur: ExamGroup | null = null
+  for (const raw of src.replace(/\r\n/g, "\n").split("\n")) {
+    const line = raw.trim()
+    if (!line) continue
+    let m = line.match(/^tytu[lł]\s*:\s*(.*)$/i)
+    if (m) {
+      out.title = m[1].trim()
+      continue
+    }
+    m = line.match(/^format\s*:\s*(.*)$/i)
+    if (m) {
+      out.lines = /^(linie|lines|akapity|osobno)/i.test(m[1].trim())
+      continue
+    }
+    m = line.match(/^(?:zestaw|preset)\s*:\s*(.*)$/i)
+    if (m) {
+      const bar = m[1].indexOf("|")
+      if (bar > 0) {
+        const name = m[1].slice(0, bar).trim()
+        const items: ExamPresetItem[] = []
+        for (const part of m[1].slice(bar + 1).split(",")) {
+          const t = part.trim()
+          if (!t) continue
+          const eq = t.indexOf("=")
+          if (eq >= 0) {
+            items.push({
+              label: t.slice(0, eq).trim(),
+              values: t.slice(eq + 1).split(";").map((v) => v.trim()),
+            })
+          } else {
+            items.push({ label: t, values: [] })
+          }
+        }
+        if (name && items.length) out.presets.push({ name, items })
+      }
+      continue
+    }
+    m = line.match(/^grupa\s*:\s*(.*)$/i)
+    if (m) {
+      let name = m[1].trim()
+      let multi = false
+      const mm = name.match(/\s*[\[(]\s*(wiele|multi|kilka)\s*[\])]\s*$/i)
+      if (mm) {
+        multi = true
+        name = name.slice(0, mm.index).trim()
+      }
+      cur = { title: name, multi, tiles: [] }
+      out.groups.push(cur)
+      continue
+    }
+    m = line.match(/^[-*]\s+(.*)$/)
+    if (m) {
+      const body = m[1]
+      const bar = body.indexOf("|")
+      const label = (bar >= 0 ? body.slice(0, bar) : body).trim()
+      const text = (bar >= 0 ? body.slice(bar + 1) : body).trim()
+      if (!label || !text) continue
+      const hints = Array.from(text.matchAll(EXAM_FIELD), (h) => h[1].trim())
+      if (!cur) {
+        cur = { title: "", multi: false, tiles: [] }
+        out.groups.push(cur)
+      }
+      cur.tiles.push({ label, text, hints })
+    }
+  }
+  out.groups = out.groups.filter((g) => g.tiles.length > 0)
+  return out.groups.length ? out : null
+}
+
+export function buildExam(x: Exam): HTMLElement {
+  const root = el("article", "mr-rec mr-exam")
+  const head = el("div", "mr-rec-head")
+  head.appendChild(el("h4", "mr-rec-title", x.title || "Badanie"))
+  root.appendChild(head)
+  const presetBar = el("div", "mr-exam-presets")
+  if (x.presets.length) {
+    presetBar.appendChild(el("span", "mr-exam-presets-title", "Zestawy:"))
+    root.appendChild(presetBar)
+  }
+
+  // wybrane kafelki (indeks grupy -> zbiór indeksów) i wpisane wartości pól (grupa/kafelek -> lista)
+  const selected: Set<number>[] = x.groups.map(() => new Set<number>())
+  const values: string[][][] = x.groups.map((g) => g.tiles.map((t) => t.hints.map(() => "")))
+
+  const out = el("div", "mr-exam-out")
+  const placeholder = "Kliknij kafelki — tekst złoży się tutaj."
+
+  const tileText = (gi: number, ti: number): string => {
+    let k = 0
+    return x.groups[gi].tiles[ti].text.replace(EXAM_FIELD, () => {
+      const v = (values[gi][ti][k++] || "").trim()
+      return v || EXAM_BLANK
+    })
+  }
+
+  const composed = (): string => {
+    const parts: string[] = []
+    x.groups.forEach((g, gi) => {
+      g.tiles.forEach((_t, ti) => {
+        if (selected[gi].has(ti)) parts.push(tileText(gi, ti))
+      })
+    })
+    return parts.join(x.lines ? "\n" : " ")
+  }
+
+  const copyBtn = makeCopyButton(
+    "Kopiuj",
+    () => {
+      const t = composed()
+      return t ? t : null
+    },
+    "mr-drug-btn",
+    "copy",
+    true,
+  )
+  const clearBtn = el("button", "mr-drug-btn", "Wyczyść")
+  clearBtn.type = "button"
+
+  type TileUi = { btn: HTMLButtonElement; inputs: HTMLInputElement[] }
+  const ui: TileUi[][] = []
+
+  const update = () => {
+    const text = composed()
+    out.textContent = ""
+    if (!text) {
+      out.classList.add("is-empty")
+      out.appendChild(document.createTextNode(placeholder))
+    } else {
+      out.classList.remove("is-empty")
+      const lines = x.lines ? text.split("\n") : [text]
+      lines.forEach((l) => out.appendChild(el("p", "mr-rec-line", l)))
+    }
+    copyBtn.disabled = !text
+    clearBtn.disabled = !text
+    ui.forEach((row, gi) =>
+      row.forEach((u, ti) => {
+        const on = selected[gi].has(ti)
+        u.btn.classList.toggle("is-on", on)
+        u.btn.setAttribute("aria-pressed", String(on))
+        u.inputs.forEach((inp) => {
+          inp.hidden = !on
+        })
+      }),
+    )
+  }
+
+  const norm = (v: string) => v.trim().toLowerCase()
+  const applyPreset = (pr: ExamPreset) => {
+    const hits: { gi: number; ti: number; values: string[] }[] = []
+    pr.items.forEach((it) => {
+      x.groups.forEach((g, gi) =>
+        g.tiles.forEach((t, ti) => {
+          if (norm(t.label) === norm(it.label)) hits.push({ gi, ti, values: it.values })
+        }),
+      )
+    })
+    if (!hits.length) return
+    // nadpisujemy tylko grupy, których dotyczy zestaw
+    new Set(hits.map((h) => h.gi)).forEach((gi) => selected[gi].clear())
+    hits.forEach(({ gi, ti, values: vals }) => {
+      if (!x.groups[gi].multi) selected[gi].clear()
+      selected[gi].add(ti)
+      vals.forEach((v, k) => {
+        if (k < values[gi][ti].length) {
+          values[gi][ti][k] = v
+          ui[gi][ti].inputs[k].value = v
+        }
+      })
+    })
+    update()
+  }
+  x.presets.forEach((pr) => {
+    const b = el("button", "mr-drug-btn mr-exam-preset", pr.name)
+    b.type = "button"
+    b.title = pr.items.map((i) => i.label).join(", ")
+    b.addEventListener("click", () => applyPreset(pr))
+    presetBar.appendChild(b)
+  })
+
+  x.groups.forEach((g, gi) => {
+    const box = el("div", "mr-exam-group")
+    if (g.title) box.appendChild(el("div", "mr-exam-group-title", g.title))
+    const tiles = el("div", "mr-exam-tiles")
+    const row: TileUi[] = []
+    g.tiles.forEach((t, ti) => {
+      const wrap = el("span", "mr-exam-tilewrap")
+      const b = el("button", "mr-exam-tile", t.label)
+      b.type = "button"
+      b.title = t.text
+      b.setAttribute("aria-pressed", "false")
+      wrap.appendChild(b)
+      const inputs: HTMLInputElement[] = t.hints.map((hint, k) => {
+        const inp = el("input", "mr-exam-input")
+        inp.type = "text"
+        inp.hidden = true
+        inp.placeholder = hint
+        inp.setAttribute("aria-label", `${t.label} — pole ${k + 1}`)
+        inp.value = values[gi][ti][k]
+        inp.addEventListener("input", () => {
+          values[gi][ti][k] = inp.value
+          update()
+        })
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault()
+            inp.blur()
+          }
+        })
+        wrap.appendChild(inp)
+        return inp
+      })
+      b.addEventListener("click", () => {
+        const set = selected[gi]
+        if (set.has(ti)) {
+          set.delete(ti)
+        } else {
+          if (!g.multi) set.clear()
+          set.add(ti)
+        }
+        update()
+        if (set.has(ti) && inputs.length) inputs[0].focus()
+      })
+      tiles.appendChild(wrap)
+      row.push({ btn: b, inputs })
+    })
+    ui.push(row)
+    box.appendChild(tiles)
+    root.appendChild(box)
+  })
+
+  clearBtn.addEventListener("click", () => {
+    selected.forEach((s) => s.clear())
+    values.forEach((g, gi) =>
+      g.forEach((v, ti) =>
+        v.forEach((_x, k) => {
+          values[gi][ti][k] = ""
+          ui[gi][ti].inputs[k].value = ""
+        }),
+      ),
+    )
+    update()
+  })
+
+  const bar = el("div", "mr-exam-bar")
+  bar.appendChild(out)
+  const actions = el("div", "mr-rec-actions mr-exam-actions")
+  actions.appendChild(copyBtn)
+  actions.appendChild(clearBtn)
+  bar.appendChild(actions)
+  root.appendChild(bar)
+  update()
+  return root
+}

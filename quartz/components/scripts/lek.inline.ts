@@ -1,7 +1,14 @@
-// Skrypt strony: zamienia bloki ```lek i ```zalecenia na karty leków / zaleceń dla pacjenta.
+// Skrypt strony: zamienia bloki ```lek, ```zalecenia i ```badanie na karty leków / zaleceń / kafelki badania.
 // Logika (parser, kalkulator, budowa DOM) jest we wspólnym pliku lek-core.ts,
 // używanym też przez plugin do Obsidiana (obsidian-plugin/mr-skala).
-import { parseDrug, buildDrug, parseRecommendations, buildRecommendations } from "./lek-core"
+import {
+  parseDrug,
+  buildDrug,
+  parseRecommendations,
+  buildRecommendations,
+  parseExam,
+  buildExam,
+} from "./lek-core"
 
 function blockLanguage(pre: HTMLElement, code: HTMLElement): string {
   const attr = pre.getAttribute("data-language") || code.getAttribute("data-language") || ""
@@ -15,12 +22,15 @@ function scan() {
     const code = pre.querySelector("code") as HTMLElement | null
     if (!code) return
     const lang = blockLanguage(pre, code)
-    if (lang !== "lek" && lang !== "zalecenia") return
+    if (lang !== "lek" && lang !== "zalecenia" && lang !== "badanie") return
     const src = code.textContent || ""
     let built: HTMLElement | null = null
     if (lang === "lek") {
       const drug = parseDrug(src)
       built = drug ? buildDrug(drug) : null
+    } else if (lang === "badanie") {
+      const exam = parseExam(src)
+      built = exam ? buildExam(exam) : null
     } else {
       const rec = parseRecommendations(src)
       built = rec ? buildRecommendations(rec) : null
