@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-12-02T18:45:01.561Z
-modified: 2026-12-03T19:09:34.647Z
-published: 2026-12-03T19:09:34.647Z
+modified: 2026-12-04T07:47:24.938Z
+published: 2026-12-04T07:47:24.938Z
 ---
 
 # Zaparcia
@@ -63,19 +63,24 @@ wskazowka: Podejrzenie dyssynergii (zwłaszcza ewakuacja palcem, wrażenie przes
 > [!warning] Red flags
 > **Red flags / kiedy kierować:** nowe zaparcie >50 r.ż., krew w stolcu, niedokrwistość, utrata masy ciała, wywiad rodzinny w kierunku raka jelita grubego, nagła zmiana rytmu wypróżnień, objawy niedrożności
 
-```badanie
-tytul: Badanie fizykalne
-grupa: Parametry [wiele]
-- Akcja serca miarowa | Akcja serca miarowa,tony głośne czyste
-- RR | Ciśnienie tętnicze {120/80} mmHg.
-- tętno | Tętno {} 
-- saturacja | SpO2 {} %.
-- brzuch miękki | brzuch miekki niebolesny,bez objawów otrzewnowych
-```
+## Badanie fizykalne
 
 ```badanie
 tytul: Badanie fizykalne
-zestaw: Standardowy | miękki, niebolesny, ujemne, RR=120/80, tętno=72
+zestaw: Standardowy | miarowa,czyste,szmer pęcherzykowy,miękki, niebolesny, ujemne, RR=120/80, tętno=72,saturacja=99 % 
+grupa : Akcja serca 
+- miarowa | Akcja serca miarowa
+- niemiarowa | Akcja serca niemiarowa
+grupa : tony serca 
+- czyste | Tony głośne czyste 
+- szmer | szmer and sercem 
+grupa : nad polami płucnymi 
+- szmer pęcherzykowy | szmer pęcherzykowy symetryczny 
+- trzeszczenia |nad polami płucnymi słyszalne trzeszczenia 
+- ściszczenie |ściszenie szmeru pęcherzykowego
+- furczenia |nad polami płucnymi słyszalne furczenia 
+- świsty | na polami płucnymi słyszalne świsty
+- szmer oskrzelowy | słyszalny szmer oskrzelowy
 grupa: Brzuch
 - miękki | Brzuch miękki,
 - twardy | Brzuch twardy,
@@ -88,6 +93,7 @@ grupa: Objawy otrzewnowe
 grupa: Parametry [wiele]
 - RR | Ciśnienie tętnicze {120/80} mmHg.
 - tętno | Tętno {} /min.
+- saturacja | Sat {} % 
 ```
 
 ## Kluczowe punkty
@@ -123,7 +129,7 @@ grupa: Parametry [wiele]
   - **biofeedback** przy zaburzeniach defekacji z dyssynergią
   - **leczenie operacyjne** wyjątkowo: ciężkie zaburzenia motoryki ograniczone do jelita grubego (nie przy rzekomej niedrożności obejmującej jelito cienkie); **przeciwwskazane przy defekacji dyssynergicznej**
 
-### Zalecnie niefarmakologiczne
+## Zalecnia niefarmakologiczne
 
 ```zalecenia
     - **dieta:** błonnik 20–30 g/d (ok. 0,5 kg warzyw i owoców; otręby pszenne 3–4 łyżki; jabłka, banany, pomarańcze, gruszki, musli) – uwaga na wzdęcia i przelewanie na początku
@@ -131,7 +137,7 @@ grupa: Parametry [wiele]
     - **nawyk:** codziennie rano po śniadaniu próba spokojnego wypróżnienia, bez nasilonego parcia
 ```
 
-### Leczenie farmakologiczne
+## Leczenie farmakologiczne
 
 - **makrogole**
   makrogole
