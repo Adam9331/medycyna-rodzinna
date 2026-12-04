@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-12-02T18:45:01.561Z
-modified: 2026-12-04T07:47:24.938Z
-published: 2026-12-04T07:47:24.938Z
+modified: 2026-12-04T07:52:09.925Z
+published: 2026-12-04T07:52:09.925Z
 ---
 
 # Zaparcia
@@ -67,7 +67,7 @@ wskazowka: Podejrzenie dyssynergii (zwłaszcza ewakuacja palcem, wrażenie przes
 
 ```badanie
 tytul: Badanie fizykalne
-zestaw: Standardowy | miarowa,czyste,szmer pęcherzykowy,miękki, niebolesny, ujemne, RR=120/80, tętno=72,saturacja=99 % 
+zestaw: Standardowy | miarowa,czyste,szmer pęcherzykowy,miękki, niebolesny, ujemne, RR=120/80, tętno=72,saturacja=99 
 grupa : Akcja serca 
 - miarowa | Akcja serca miarowa
 - niemiarowa | Akcja serca niemiarowa
