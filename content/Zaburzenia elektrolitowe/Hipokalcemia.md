@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-12-05T10:23:38.700Z
-modified: 2026-12-05T10:23:49.636Z
-published: 2026-12-05T10:23:49.636Z
+modified: 2026-12-05T10:45:21.668Z
+published: 2026-12-05T10:45:21.668Z
 ---
 
 > [!summary] W pigułce
@@ -92,14 +92,17 @@ published: 2026-12-05T10:23:49.636Z
 
 ### EKG
 
-- **Wydłużenie QT** (wydłużenie odcinka ST) → ryzyko arytmii komorowych.
-- Rzadko: niewydolność serca (kardiomiopatia hipokalcemiczna).
+- long QTc
+  -> myśl też o HIPOcalcemii (↓ Ca)
+  QTc > **450** ms u **mężczyzny**
+  QTc > **460** ms u **kobiety**
+  → QTc **wydłużone**
+  QTc = QT/pierwiastek RR
+  ![[attachments/Pasted image 20261205104633.png]]
 
-> [!warning] Różnicowanie: tężyczka hiperwentylacyjna
->
-> - **Najczęstsza przyczyna „tężyczki” w POZ i SOR** – napad lęku, hiperwentylacja.
-> - Mechanizm: **zasadowica oddechowa → spadek Ca zjonizowanego**, wapń całkowity prawidłowy.
-> - Leczenie: uspokojenie pacjenta, spowolnienie oddechu. **Wapń i.v. zwykle niepotrzebny.**
+- **Wydłużenie QT** (wydłużenie odcinka ST) → ryzyko arytmii komorowych.
+
+- Rzadko: niewydolność serca (kardiomiopatia hipokalcemiczna).
 
 ## Diagnostyka
 
@@ -111,14 +114,7 @@ published: 2026-12-05T10:23:49.636Z
 - **PTH** i **25(OH)D**.
 - Fosfataza zasadowa, morfologia.
 - **Wapń w dobowej zbiórce moczu** – szczególnie przy leczeniu przewlekłym.
-- **EKG**
-- long QTc
-  -> myśl też o HIPOcalcemii (↓ Ca)
-  QTc > **450** ms u **mężczyzny**
-  QTc > **460** ms u **kobiety**
-  → QTc **wydłużone**
-  QTc = QT/pierwiastek RR
-  ![[attachments/Pasted image 20261205104633.png]]
+- **EKG** → long QT
 - Obrazowanie (RTG, TK) – zmiany kostne, zwapnienia w tkankach miękkich i jądrach podstawy.
 
 ### Interpretacja
@@ -130,6 +126,12 @@ published: 2026-12-05T10:23:49.636Z
 |**↑**|↑|**przewlekła choroba nerek**, rzekoma niedoczynność przytarczyc, rabdomioliza|
 
 ## Leczenie
+
+> [!warning] Różnicowanie: tężyczka hiperwentylacyjna
+>
+> - **Najczęstsza przyczyna „tężyczki” w POZ i SOR** – napad lęku, hiperwentylacja.
+> - Mechanizm: **zasadowica oddechowa → spadek Ca zjonizowanego**, wapń całkowity prawidłowy.
+> - Leczenie: uspokojenie pacjenta, spowolnienie oddechu. **Wapń i.v. zwykle niepotrzebny.**
 
 ### Napad tężyczki / ciężka objawowa hipokalcemia
 
@@ -228,7 +230,7 @@ informacje: Najważniejsze dla POZ
 
 - **węglan wapnia** – ok. **40%** wapnia (1 g = ok. 400 mg Ca), przyjmować **z posiłkiem**,
   - cytrynian wapnia – lepiej wchłaniany przy **IPP** i achlorhydrii.
-- **Witamina D**:
+- [[Witamina D suplementacja]]
   - **niedobór wit. D** → **cholekalcyferol**,
   - **niedoczynność przytarczyc, PChN** → **aktywne metabolity: alfakalcydol lub kalcytriol**.
 - **Cel w niedoczynności przytarczyc**: kalcemia w **dolnej granicy normy**, bez objawów, bez hiperkalciurii.
@@ -238,6 +240,32 @@ informacje: Najważniejsze dla POZ
 - **Kalcemia, fosforany, magnez, kreatynina** – regularnie, częściej przy zmianie dawek.
 - **Kalciuria** – zbyt wysoka grozi **kamicą i wapnicą nerek**.
 - Przy **hiperkalciurii**: **tiazyd** (np. **hydrochlorotiazyd 25–50 mg/d**) – zmniejsza wydalanie wapnia z moczem.
+
+```lek
+nazwa: Hydrochlorothiazidum 25 mg tabl.
+substancja: hydrochlorotiazyd
+substancja_en: hydrochlorothiazide
+dawkowanie: hiperkalciuria w przewlekłej hipokalcemii: **25–50 mg/d** rano (1–2 tabl.), zwykle **z dietą ubogosodową**; dawkę dostosuj do kalciurii i kalcemii
+typ: Rp
+droga: Doustnie, rano
+tryb: tabletki
+skladnik: hydrochlorotiazydu
+zawartosc_mg: 25
+jednostka: tabl.
+dawka_domyslna: 25
+podania_na_dobe: 1
+podzial: 0.5
+maks_dawka_dobowa_mg: 100
+informacje: Najważniejsze dla POZ
+- **Nie leczy napadu tężyczki** – stosowany przewlekle, gdy leczenie wapniem i aktywną wit. D powoduje **hiperkalciurię**
+- Zwiększa wchłanianie zwrotne wapnia w nerkach → **mniej wapnia w moczu, mniejsze ryzyko kamicy i wapnicy nerek**
+- Działa tylko przy **ograniczeniu soli** w diecie
+- Kontrola: **potas, sód, magnez, wapń, kreatynina, kalciuria** – ryzyko **hipokaliemii, hiponatremii, hipomagnezemii** i **hiperkalcemii** (zwłaszcza z dużymi dawkami wapnia)
+- Przy hipokaliemii rozważ połączenie z **amilorydem** lub suplementację potasu
+- Może nasilać **hiperurykemię (dna), hiperglikemię, dyslipidemię**
+- **Nadwrażliwość na światło**; przy długim stosowaniu ↑ ryzyko **raków skóry niebędących czerniakiem** – fotoprotekcja, kontrola skóry
+- Interakcje: **lit** (↑ stężenie), **digoksyna** (toksyczność przy hipokaliemii), NLPZ (słabsze działanie)
+```
 
 ## Rola lekarza POZ
 
