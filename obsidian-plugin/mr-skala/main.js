@@ -829,13 +829,18 @@ function parseDrug(src) {
     let mode = null;
     if (f.tryb) {
       const t = normKey(f.tryb);
-      if (/dob/.test(t)) mode = "day";
+      if (/tabl|kaps|jednost|sztuk|szt|sasz/.test(t)) mode = "units";
+      else if (/dob/.test(t)) mode = "day";
       else if (/dawk/.test(t)) mode = "dose";
     }
     if (!mode) {
       errors.push(
-        "Nie okre\u015Blono trybu dawkowania. Ustaw \u201Etryb: mg/kg/dawke\u201D albo \u201Etryb: mg/kg/dobe\u201D."
+        "Nie okre\u015Blono trybu dawkowania. Ustaw \u201Etryb: mg/kg/dawke\u201D, \u201Etryb: mg/kg/dobe\u201D albo \u201Etryb: tabletki\u201D."
       );
+    }
+    const unitMg = num("zawartosc_mg", "zawartosc_mg");
+    if (mode === "units" && unitMg === null && !errors.some((e) => e.includes("zawartosc_mg"))) {
+      errors.push("Tryb \u201Etabletki\u201D wymaga pola \u201Ezawartosc_mg\u201D (mg sk\u0142adnika w 1 tabletce/kapsu\u0142ce).");
     }
     const concMg = num("stezenie_mg", "stezenie_mg");
     const concMl = num("stezenie_ml", "stezenie_ml");
@@ -856,6 +861,10 @@ function parseDrug(src) {
       ageMax: num("wiek_max_mies", "wiek_max_mies", false),
       roundMl: num("zaokraglenie_ml", "zaokraglenie_ml"),
       route: f.droga || "",
+      unitMg,
+      unitLabel: (f.jednostka || "tabl.").trim(),
+      ingredient: (f.skladnik || f.substancja || "").trim(),
+      splitStep: num("podzial", "podzial"),
       errors
     };
   }
@@ -995,6 +1004,91 @@ function calculate(def, inp, drug) {
   r.blocked = r.blocks.length > 0;
   const volPart = singleMl !== null ? ` (${fmt(singleMl)} ml)` : "";
   r.readyText = `${fmt(singleMg)} mg${volPart} \xD7 ${timesText(freq)}`;
+  const route = def.route ? `${def.route}, ` : "";
+  r.rxText = drug.isRx ? `${drug.rpPrefix} ${drug.name}
+${drug.dsPrefix} ${route}${r.readyText}` : `${drug.name}
+${route}${r.readyText}`;
+  return r;
+}
+function calculateUnits(def, inp, drug) {
+  const r = {
+    errors: [],
+    blocks: [],
+    infos: [],
+    exactUnits: null,
+    units: null,
+    singleMg: null,
+    dailyMg: null,
+    dailyUnits: null,
+    readyText: null,
+    rxText: null,
+    formula: "",
+    blocked: false
+  };
+  const ok = (v) => v !== null && Number.isFinite(v) && v > 0;
+  const ing = def.ingredient || "sk\u0142adnika";
+  const unit = def.unitLabel || "tabl.";
+  if (!ok(inp.dose)) r.errors.push(`Podaj dawk\u0119 (mg ${ing}) wi\u0119ksz\u0105 od 0.`);
+  if (!ok(inp.freq) || !Number.isInteger(inp.freq) || inp.freq > 24) {
+    r.errors.push("Liczba poda\u0144 na dob\u0119 musi by\u0107 liczb\u0105 ca\u0142kowit\u0105 od 1 do 24.");
+  }
+  if (!ok(inp.unitMg)) r.errors.push(`Podaj zawarto\u015B\u0107 ${ing} w 1 ${unit} (mg) wi\u0119ksz\u0105 od 0.`);
+  if (r.errors.length) {
+    r.blocked = true;
+    return r;
+  }
+  const dose = inp.dose;
+  const freq = inp.freq;
+  const unitMg = inp.unitMg;
+  const step = def.splitStep && def.splitStep > 0 ? def.splitStep : 1;
+  const exact = dose / unitMg;
+  r.exactUnits = exact;
+  let units = Math.round(exact / step - 1e-9) * step;
+  units = Number(units.toFixed(6));
+  if (units <= 0) {
+    r.blocks.push(
+      `Dawka ${fmt(dose)} mg to tylko ${fmt(exact)} ${unit} \u2013 mniej ni\u017C najmniejsza mo\u017Cliwa cz\u0119\u015B\u0107 (${fmt(step)} ${unit}).`
+    );
+    r.blocked = true;
+    return r;
+  }
+  const singleMg = units * unitMg;
+  const dailyMg = singleMg * freq;
+  r.units = units;
+  r.singleMg = singleMg;
+  r.dailyMg = dailyMg;
+  r.dailyUnits = units * freq;
+  if (Math.abs(units - exact) > 1e-9) {
+    r.infos.push(
+      `Zaokr\u0105glono do ${step === 1 ? `ca\u0142ych ${unit}` : `kroku ${fmt(step)} ${unit}`} (dok\u0142adnie ${fmt(exact)} ${unit}). Faktyczna dawka: ${fmt(singleMg)} mg ${ing} zamiast ${fmt(dose)} mg.`
+    );
+  }
+  r.formula = `${fmt(dose)} mg \xF7 ${fmt(unitMg)} mg w 1 ${unit} = ${fmt(exact)} ${unit} \u2192 ${fmt(units)} ${unit} na dawk\u0119; \xD7 ${fmt(freq)} = ${fmt(dailyMg)} mg na dob\u0119`;
+  const EPS = 1e-9;
+  const hasAnyLimit = def.maxSingleMg !== null || def.maxDailyMg !== null;
+  if (!hasAnyLimit) {
+    r.infos.push(
+      "Nie zdefiniowano maksymalnych dawek dla tego leku \u2013 nie mo\u017Cna zweryfikowa\u0107 bezpiecze\u0144stwa dawkowania."
+    );
+  } else {
+    if (def.maxSingleMg === null) {
+      r.infos.push("Brak zdefiniowanej maksymalnej dawki jednorazowej \u2013 nie sprawdzono.");
+    } else if (singleMg > def.maxSingleMg + EPS) {
+      r.blocks.push(
+        `Przekroczono maksymaln\u0105 dawk\u0119 jednorazow\u0105: ${fmt(singleMg)} mg > ${fmt(def.maxSingleMg)} mg.`
+      );
+    }
+    if (def.maxDailyMg === null) {
+      r.infos.push("Brak zdefiniowanej maksymalnej dawki dobowej \u2013 nie sprawdzono.");
+    } else if (dailyMg > def.maxDailyMg + EPS) {
+      r.blocks.push(
+        `Przekroczono maksymaln\u0105 dawk\u0119 dobow\u0105: ${fmt(dailyMg)} mg > ${fmt(def.maxDailyMg)} mg.`
+      );
+    }
+  }
+  r.blocked = r.blocks.length > 0;
+  const ingPart = def.ingredient ? ` ${def.ingredient}` : "";
+  r.readyText = `${fmt(units)} ${unit} (${fmt(singleMg)} mg${ingPart}) \xD7 ${timesText(freq)}`;
   const route = def.route ? `${def.route}, ` : "";
   r.rxText = drug.isRx ? `${drug.rpPrefix} ${drug.name}
 ${drug.dsPrefix} ${route}${r.readyText}` : `${drug.name}
@@ -1166,6 +1260,7 @@ function buildCalculator(d, def, id) {
     panel.appendChild(err);
     return panel;
   }
+  if (def.mode === "units") return buildUnitCalculator(d, def, id, panel);
   const defaults = {
     mode: def.mode,
     weight: "",
@@ -1409,6 +1504,166 @@ function buildCalculator(d, def, id) {
   update();
   return panel;
 }
+function buildUnitCalculator(d, def, id, panel) {
+  const ing = def.ingredient || "sk\u0142adnik";
+  const unit = def.unitLabel || "tabl.";
+  const defaults = {
+    dose: def.defaultDose !== null ? fmt(def.defaultDose, 4) : "",
+    freq: def.defaultFreq !== null ? fmt(def.defaultFreq, 4) : "",
+    unitMg: def.unitMg !== null ? fmt(def.unitMg, 4) : ""
+  };
+  const state = { ...defaults };
+  const mkField = (key, label, unitText) => {
+    const wrap = el2("label", "mr-calc-field");
+    const input = el2("input", "mr-calc-input");
+    input.type = "text";
+    input.inputMode = "decimal";
+    input.autocomplete = "off";
+    input.value = state[key];
+    input.id = `${id}-${key}`;
+    input.setAttribute("aria-label", label);
+    wrap.appendChild(el2("span", "mr-calc-sr", label));
+    wrap.appendChild(input);
+    wrap.appendChild(el2("span", "mr-calc-unit", unitText));
+    input.addEventListener("input", () => {
+      state[key] = input.value;
+      update();
+    });
+    return { wrap, input };
+  };
+  panel.appendChild(el2("p", "mr-calc-legend", `Dawka ${ing} \u2192 liczba ${unit}`));
+  const row1 = el2("div", "mr-calc-row");
+  const fDose = mkField("dose", `Dawka ${ing} na dawk\u0119 (mg)`, `mg ${ing}`);
+  const fFreq = mkField("freq", "Liczba poda\u0144 na dob\u0119", "/dob\u0119");
+  row1.appendChild(fDose.wrap);
+  row1.appendChild(el2("span", "mr-calc-op", "\xD7"));
+  row1.appendChild(fFreq.wrap);
+  panel.appendChild(row1);
+  const row2 = el2("div", "mr-calc-row mr-calc-row--conc");
+  row2.appendChild(el2("span", "mr-calc-rowlabel", `Zawarto\u015B\u0107 w 1 ${unit}:`));
+  const fUnit = mkField("unitMg", `Zawarto\u015B\u0107 ${ing} w 1 ${unit} (mg)`, `mg ${ing}`);
+  row2.appendChild(fUnit.wrap);
+  panel.appendChild(row2);
+  const step = def.splitStep && def.splitStep > 0 ? def.splitStep : 1;
+  panel.appendChild(
+    el2(
+      "p",
+      "mr-calc-hint",
+      step === 1 ? `Wynik zaokr\u0105glany do ca\u0142ych ${unit} (bez dzielenia).` : `Wynik zaokr\u0105glany do kroku ${fmt(step)} ${unit}.`
+    )
+  );
+  const results = el2("table", "mr-calc-results");
+  const thead = el2("thead");
+  const hr = el2("tr");
+  for (const h of [`${unit} na dawk\u0119`, `${ing} na dawk\u0119`, "Na dob\u0119"]) hr.appendChild(el2("th", void 0, h));
+  thead.appendChild(hr);
+  const tbody = el2("tbody");
+  const vr = el2("tr");
+  const cUnits = el2("td");
+  const cSingle = el2("td");
+  const cDaily = el2("td");
+  vr.appendChild(cUnits);
+  vr.appendChild(cSingle);
+  vr.appendChild(cDaily);
+  tbody.appendChild(vr);
+  results.appendChild(thead);
+  results.appendChild(tbody);
+  panel.appendChild(results);
+  const formula = el2("p", "mr-calc-formula");
+  panel.appendChild(formula);
+  const msgs = el2("div", "mr-calc-msgs");
+  msgs.setAttribute("role", "alert");
+  msgs.setAttribute("aria-live", "polite");
+  panel.appendChild(msgs);
+  const ready = el2("div", "mr-calc-ready");
+  const readyText = el2("p", "mr-calc-ready-text");
+  ready.appendChild(readyText);
+  const readyActions = el2("div", "mr-drug-actions");
+  let current = null;
+  const copyReady = makeCopyButton(
+    "Kopiuj",
+    () => current && !current.blocked && current.readyText ? current.readyText : null
+  );
+  const copyRx = makeCopyButton(
+    "Kopiuj recept\u0119 z przeliczon\u0105 dawk\u0105",
+    () => current && !current.blocked && current.rxText ? current.rxText : null
+  );
+  readyActions.appendChild(copyReady);
+  readyActions.appendChild(copyRx);
+  ready.appendChild(readyActions);
+  panel.appendChild(ready);
+  const foot = el2("div", "mr-calc-foot");
+  const modBadge = el2("span", "mr-calc-badge", "Zmodyfikowano");
+  modBadge.hidden = true;
+  const resetBtn = el2("button", "mr-drug-btn", "Przywr\xF3\u0107 domy\u015Blne");
+  resetBtn.type = "button";
+  foot.appendChild(modBadge);
+  foot.appendChild(resetBtn);
+  panel.appendChild(foot);
+  panel.appendChild(
+    el2(
+      "p",
+      "mr-calc-disclaimer",
+      "Narz\u0119dzie pomocnicze dla os\xF3b wykonuj\u0105cych zaw\xF3d medyczny. Nie weryfikuje klinicznej poprawno\u015Bci dawki \u2013 sprawd\u017A dawkowanie w ChPL. Dane nie s\u0105 zapisywane."
+    )
+  );
+  const inputs = { dose: fDose.input, freq: fFreq.input, unitMg: fUnit.input };
+  resetBtn.addEventListener("click", () => {
+    Object.assign(state, defaults);
+    for (const [k, inp] of Object.entries(inputs)) inp.value = state[k];
+    update();
+  });
+  function update() {
+    const dz = parseNum(state.dose);
+    const fr = parseNum(state.freq);
+    const um = parseNum(state.unitMg);
+    const isBad = (v) => v === null || Number.isNaN(v) || v <= 0;
+    for (const [inp, v] of [
+      [fDose.input, dz],
+      [fFreq.input, fr],
+      [fUnit.input, um]
+    ]) {
+      inp.setAttribute("aria-invalid", isBad(v) ? "true" : "false");
+      inp.classList.toggle("is-invalid", isBad(v));
+    }
+    modBadge.hidden = !Object.keys(defaults).some(
+      (k) => state[k].trim() !== defaults[k].trim()
+    );
+    const hasNaN = [dz, fr, um].some((v) => v !== null && Number.isNaN(v));
+    const res = hasNaN ? null : calculateUnits(def, { dose: dz, freq: fr, unitMg: um }, d);
+    current = res;
+    msgs.replaceChildren();
+    if (!res || res.errors.length || res.units === null) {
+      cUnits.textContent = "\u2014";
+      cSingle.textContent = "\u2014";
+      cDaily.textContent = "\u2014";
+      formula.textContent = "";
+      readyText.textContent = "\u2014";
+      const list = !res ? ["Wpisz poprawne liczby (np. 12,5). Znak dziesi\u0119tny: przecinek lub kropka."] : res.errors.length ? res.errors : res.blocks;
+      for (const e of list) msgs.appendChild(el2("p", "mr-calc-msg mr-calc-msg--error", e));
+      copyReady.disabled = true;
+      copyRx.disabled = true;
+      return;
+    }
+    cUnits.textContent = `${fmt(res.units)} ${unit}`;
+    cSingle.textContent = `${fmt(res.singleMg)} mg`;
+    cDaily.textContent = `${fmt(res.dailyMg)} mg (${fmt(res.dailyUnits)} ${unit})`;
+    formula.textContent = `Wz\xF3r: ${res.formula}`;
+    readyText.textContent = res.readyText || "\u2014";
+    for (const b of res.blocks) msgs.appendChild(el2("p", "mr-calc-msg mr-calc-msg--block", b));
+    if (res.blocked) {
+      msgs.appendChild(
+        el2("p", "mr-calc-msg mr-calc-msg--block", "Kopiowanie przeliczonej dawki zablokowane. Dawka nie zosta\u0142a zmieniona ani obci\u0119ta.")
+      );
+    }
+    for (const i of res.infos) msgs.appendChild(el2("p", "mr-calc-msg mr-calc-msg--info", i));
+    copyReady.disabled = res.blocked;
+    copyRx.disabled = res.blocked;
+    readyText.classList.toggle("is-blocked", res.blocked);
+  }
+  update();
+  return panel;
+}
 function parseRecommendations(src) {
   const lines = src.replace(/\r\n/g, "\n").split("\n");
   let title = "";
@@ -1523,13 +1778,20 @@ function parseExam(src) {
     m = line.match(/^grupa\s*:\s*(.*)$/i);
     if (m) {
       let name = m[1].trim();
+      let join = "";
+      const gbar = name.indexOf("|");
+      if (gbar >= 0) {
+        join = name.slice(gbar + 1).trim();
+        name = name.slice(0, gbar).trim();
+        if (!join.includes("{}")) join = "";
+      }
       let multi = false;
       const mm = name.match(/\s*[\[(]\s*(wiele|multi|kilka)\s*[\])]\s*$/i);
       if (mm) {
         multi = true;
         name = name.slice(0, mm.index).trim();
       }
-      cur = { title: name, multi, tiles: [] };
+      cur = { title: name, multi, join, tiles: [] };
       out.groups.push(cur);
       continue;
     }
@@ -1542,7 +1804,7 @@ function parseExam(src) {
       if (!label || !text) continue;
       const hints = Array.from(text.matchAll(EXAM_FIELD), (h) => h[1].trim());
       if (!cur) {
-        cur = { title: "", multi: false, tiles: [] };
+        cur = { title: "", multi: false, join: "", tiles: [] };
         out.groups.push(cur);
       }
       cur.tiles.push({ label, text, hints });
@@ -1575,9 +1837,13 @@ function buildExam(x) {
   const composed = () => {
     const parts = [];
     x.groups.forEach((g, gi) => {
+      const picked = [];
       g.tiles.forEach((_t, ti) => {
-        if (selected[gi].has(ti)) parts.push(tileText(gi, ti));
+        if (selected[gi].has(ti)) picked.push(tileText(gi, ti));
       });
+      if (!picked.length) return;
+      if (g.join) parts.push(g.join.replace("{}", picked.join(", ")));
+      else parts.push(...picked);
     });
     return parts.join(x.lines ? "\n" : " ");
   };

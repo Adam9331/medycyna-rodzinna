@@ -55,6 +55,37 @@ maks_dawka_dobowa_mg:
 ```
 ````
 
+## Kalkulator „tabletki” – dawka składnika → liczba tabletek
+
+Dla leków w tabletkach/kapsułkach o stałej dawce (np. wapń, potas). Użytkownik wpisuje dawkę składnika (np. 500 lub 1000 mg wapnia elementarnego), a kalkulator przelicza ją na liczbę tabletek.
+
+| Pole | Znaczenie |
+| --- | --- |
+| `tryb:` | `tabletki` |
+| `zawartosc_mg:` | **wymagane** – mg składnika w 1 tabletce/kapsułce (np. Calperos 1000 mg = 400 mg Ca) |
+| `skladnik:` | nazwa składnika **w dopełniaczu**, np. `wapnia elementarnego` (domyślnie substancja) |
+| `jednostka:` | `tabl.`, `kaps.`, `sasz.` … (domyślnie `tabl.`) |
+| `dawka_domyslna:` | mg składnika na dawkę (wartość startowa) |
+| `podania_na_dobe:` | domyślna liczba podań |
+| `podzial:` | krok dzielenia, np. `0.5` dla tabletek z linią podziału; brak = tylko całe |
+| `maks_dawka_jednorazowa_mg:` `maks_dawka_dobowa_mg:` | limity w mg składnika |
+
+Wynik zaokrąglany do najbliższej możliwej części (remis w dół); kalkulator pokazuje faktyczną dawkę po zaokrągleniu.
+
+````text
+```lek
+nazwa: Calperos 1000 mg kaps.
+substancja: węglan wapnia
+kalkulator: true
+tryb: tabletki
+skladnik: wapnia elementarnego
+zawartosc_mg: 400
+jednostka: kaps.
+dawka_domyslna: 500
+podania_na_dobe: 2
+```
+````
+
 ## Karta zaleceń
 
 ````text

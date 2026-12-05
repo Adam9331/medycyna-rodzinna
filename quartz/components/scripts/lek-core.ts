@@ -26,6 +26,17 @@
 // droga: Doustnie              (opcjonalnie: dodawane do D.S. przy przeliczonej recepcie)
 // ```
 //
+// Tryb „tabletki” – stała dawka składnika przeliczana na liczbę tabletek/kapsułek:
+// kalkulator: true
+// tryb: tabletki
+// skladnik: wapnia elementarnego (opcjonalnie: nazwa składnika w dopełniaczu, domyślnie substancja)
+// zawartosc_mg: 400            (WYMAGANE: mg składnika w 1 tabletce/kapsułce)
+// jednostka: tabl.             (opcjonalnie: tabl. | kaps. | sasz. ...; domyślnie „tabl.”)
+// dawka_domyslna: 500          (mg składnika na dawkę)
+// podania_na_dobe: 2
+// podzial: 0.5                 (opcjonalnie: krok dzielenia; 1 = tylko całe, np. kapsułki; domyślnie 1)
+// maks_dawka_jednorazowa_mg: / maks_dawka_dobowa_mg:   (w mg składnika)
+//
 // ```zalecenia
 // tytul: Zalecenia — ostre zapalenie gardła
 // 1. Odpoczynek i odpowiednie nawodnienie.
@@ -33,7 +44,7 @@
 // ```
 
 export type LinkKey = "zamienniki" | "refundacja" | "laktacja" | "chpl"
-export type Mode = "dose" | "day"
+export type Mode = "dose" | "day" | "units"
 
 export type CalcDef = {
   mode: Mode | null
@@ -49,6 +60,11 @@ export type CalcDef = {
   ageMax: number | null
   roundMl: number | null
   route: string
+  // tryb „tabletki”
+  unitMg: number | null
+  unitLabel: string
+  ingredient: string
+  splitStep: number | null
   errors: string[]
 }
 
@@ -354,13 +370,18 @@ export function parseDrug(src: string): Drug | null {
     let mode: Mode | null = null
     if (f.tryb) {
       const t = normKey(f.tryb)
-      if (/dob/.test(t)) mode = "day"
+      if (/tabl|kaps|jednost|sztuk|szt|sasz/.test(t)) mode = "units"
+      else if (/dob/.test(t)) mode = "day"
       else if (/dawk/.test(t)) mode = "dose"
     }
     if (!mode) {
       errors.push(
-        "Nie określono trybu dawkowania. Ustaw „tryb: mg/kg/dawke” albo „tryb: mg/kg/dobe”.",
+        "Nie określono trybu dawkowania. Ustaw „tryb: mg/kg/dawke”, „tryb: mg/kg/dobe” albo „tryb: tabletki”.",
       )
+    }
+    const unitMg = num("zawartosc_mg", "zawartosc_mg")
+    if (mode === "units" && unitMg === null && !errors.some((e) => e.includes("zawartosc_mg"))) {
+      errors.push("Tryb „tabletki” wymaga pola „zawartosc_mg” (mg składnika w 1 tabletce/kapsułce).")
     }
     const concMg = num("stezenie_mg", "stezenie_mg")
     const concMl = num("stezenie_ml", "stezenie_ml")
@@ -381,6 +402,10 @@ export function parseDrug(src: string): Drug | null {
       ageMax: num("wiek_max_mies", "wiek_max_mies", false),
       roundMl: num("zaokraglenie_ml", "zaokraglenie_ml"),
       route: f.droga || "",
+      unitMg,
+      unitLabel: (f.jednostka || "tabl.").trim(),
+      ingredient: (f.skladnik || f.substancja || "").trim(),
+      splitStep: num("podzial", "podzial"),
       errors,
     }
   }
@@ -562,6 +587,120 @@ export function calculate(def: CalcDef, inp: CalcInput, drug: Drug): CalcResult 
 
   const volPart = singleMl !== null ? ` (${fmt(singleMl)} ml)` : ""
   r.readyText = `${fmt(singleMg)} mg${volPart} × ${timesText(freq)}`
+  const route = def.route ? `${def.route}, ` : ""
+  r.rxText = drug.isRx
+    ? `${drug.rpPrefix} ${drug.name}\n${drug.dsPrefix} ${route}${r.readyText}`
+    : `${drug.name}\n${route}${r.readyText}`
+  return r
+}
+
+/* ───────────── tryb „tabletki” (czysta funkcja – testowana) ───────────── */
+
+export type UnitInput = {
+  dose: number | null // mg składnika na dawkę
+  freq: number | null
+  unitMg: number | null // mg składnika w 1 jednostce
+}
+
+export type UnitResult = {
+  errors: string[]
+  blocks: string[]
+  infos: string[]
+  exactUnits: number | null
+  units: number | null // po zaokrągleniu do kroku podziału
+  singleMg: number | null // faktyczna dawka składnika po zaokrągleniu
+  dailyMg: number | null
+  dailyUnits: number | null
+  readyText: string | null
+  rxText: string | null
+  formula: string
+  blocked: boolean
+}
+
+export function calculateUnits(def: CalcDef, inp: UnitInput, drug: Drug): UnitResult {
+  const r: UnitResult = {
+    errors: [],
+    blocks: [],
+    infos: [],
+    exactUnits: null,
+    units: null,
+    singleMg: null,
+    dailyMg: null,
+    dailyUnits: null,
+    readyText: null,
+    rxText: null,
+    formula: "",
+    blocked: false,
+  }
+  const ok = (v: number | null): v is number => v !== null && Number.isFinite(v) && v > 0
+  const ing = def.ingredient || "składnika"
+  const unit = def.unitLabel || "tabl."
+  if (!ok(inp.dose)) r.errors.push(`Podaj dawkę (mg ${ing}) większą od 0.`)
+  if (!ok(inp.freq) || !Number.isInteger(inp.freq) || inp.freq > 24) {
+    r.errors.push("Liczba podań na dobę musi być liczbą całkowitą od 1 do 24.")
+  }
+  if (!ok(inp.unitMg)) r.errors.push(`Podaj zawartość ${ing} w 1 ${unit} (mg) większą od 0.`)
+  if (r.errors.length) {
+    r.blocked = true
+    return r
+  }
+  const dose = inp.dose as number
+  const freq = inp.freq as number
+  const unitMg = inp.unitMg as number
+  const step = def.splitStep && def.splitStep > 0 ? def.splitStep : 1
+
+  const exact = dose / unitMg
+  r.exactUnits = exact
+  // najbliższa możliwa część; remis (np. 2,5) zaokrąglany w dół, żeby nie zawyżać dawki
+  let units = Math.round(exact / step - 1e-9) * step
+  units = Number(units.toFixed(6))
+  if (units <= 0) {
+    r.blocks.push(
+      `Dawka ${fmt(dose)} mg to tylko ${fmt(exact)} ${unit} – mniej niż najmniejsza możliwa część (${fmt(step)} ${unit}).`,
+    )
+    r.blocked = true
+    return r
+  }
+  const singleMg = units * unitMg
+  const dailyMg = singleMg * freq
+  r.units = units
+  r.singleMg = singleMg
+  r.dailyMg = dailyMg
+  r.dailyUnits = units * freq
+  if (Math.abs(units - exact) > 1e-9) {
+    r.infos.push(
+      `Zaokrąglono do ${step === 1 ? `całych ${unit}` : `kroku ${fmt(step)} ${unit}`} (dokładnie ${fmt(exact)} ${unit}). ` +
+        `Faktyczna dawka: ${fmt(singleMg)} mg ${ing} zamiast ${fmt(dose)} mg.`,
+    )
+  }
+  r.formula = `${fmt(dose)} mg ÷ ${fmt(unitMg)} mg w 1 ${unit} = ${fmt(exact)} ${unit} → ${fmt(units)} ${unit} na dawkę; × ${fmt(freq)} = ${fmt(dailyMg)} mg na dobę`
+
+  const EPS = 1e-9
+  const hasAnyLimit = def.maxSingleMg !== null || def.maxDailyMg !== null
+  if (!hasAnyLimit) {
+    r.infos.push(
+      "Nie zdefiniowano maksymalnych dawek dla tego leku – nie można zweryfikować bezpieczeństwa dawkowania.",
+    )
+  } else {
+    if (def.maxSingleMg === null) {
+      r.infos.push("Brak zdefiniowanej maksymalnej dawki jednorazowej – nie sprawdzono.")
+    } else if (singleMg > def.maxSingleMg + EPS) {
+      r.blocks.push(
+        `Przekroczono maksymalną dawkę jednorazową: ${fmt(singleMg)} mg > ${fmt(def.maxSingleMg)} mg.`,
+      )
+    }
+    if (def.maxDailyMg === null) {
+      r.infos.push("Brak zdefiniowanej maksymalnej dawki dobowej – nie sprawdzono.")
+    } else if (dailyMg > def.maxDailyMg + EPS) {
+      r.blocks.push(
+        `Przekroczono maksymalną dawkę dobową: ${fmt(dailyMg)} mg > ${fmt(def.maxDailyMg)} mg.`,
+      )
+    }
+  }
+  r.blocked = r.blocks.length > 0
+
+  const ingPart = def.ingredient ? ` ${def.ingredient}` : ""
+  r.readyText = `${fmt(units)} ${unit} (${fmt(singleMg)} mg${ingPart}) × ${timesText(freq)}`
   const route = def.route ? `${def.route}, ` : ""
   r.rxText = drug.isRx
     ? `${drug.rpPrefix} ${drug.name}\n${drug.dsPrefix} ${route}${r.readyText}`
@@ -757,6 +896,7 @@ function buildCalculator(d: Drug, def: CalcDef, id: string): HTMLElement {
     panel.appendChild(err)
     return panel
   }
+  if (def.mode === "units") return buildUnitCalculator(d, def, id, panel)
 
   const defaults = {
     mode: def.mode as Mode,
@@ -1048,6 +1188,188 @@ function buildCalculator(d: Drug, def: CalcDef, id: string): HTMLElement {
   return panel
 }
 
+/* ───────────── kalkulator: dawka składnika → liczba tabletek ───────────── */
+
+function buildUnitCalculator(d: Drug, def: CalcDef, id: string, panel: HTMLElement): HTMLElement {
+  const ing = def.ingredient || "składnik"
+  const unit = def.unitLabel || "tabl."
+  const defaults = {
+    dose: def.defaultDose !== null ? fmt(def.defaultDose, 4) : "",
+    freq: def.defaultFreq !== null ? fmt(def.defaultFreq, 4) : "",
+    unitMg: def.unitMg !== null ? fmt(def.unitMg, 4) : "",
+  }
+  const state = { ...defaults }
+
+  const mkField = (key: keyof typeof state, label: string, unitText: string) => {
+    const wrap = el("label", "mr-calc-field")
+    const input = el("input", "mr-calc-input")
+    input.type = "text"
+    input.inputMode = "decimal"
+    input.autocomplete = "off"
+    input.value = state[key]
+    input.id = `${id}-${key}`
+    input.setAttribute("aria-label", label)
+    wrap.appendChild(el("span", "mr-calc-sr", label))
+    wrap.appendChild(input)
+    wrap.appendChild(el("span", "mr-calc-unit", unitText))
+    input.addEventListener("input", () => {
+      state[key] = input.value
+      update()
+    })
+    return { wrap, input }
+  }
+
+  panel.appendChild(el("p", "mr-calc-legend", `Dawka ${ing} → liczba ${unit}`))
+
+  const row1 = el("div", "mr-calc-row")
+  const fDose = mkField("dose", `Dawka ${ing} na dawkę (mg)`, `mg ${ing}`)
+  const fFreq = mkField("freq", "Liczba podań na dobę", "/dobę")
+  row1.appendChild(fDose.wrap)
+  row1.appendChild(el("span", "mr-calc-op", "×"))
+  row1.appendChild(fFreq.wrap)
+  panel.appendChild(row1)
+
+  const row2 = el("div", "mr-calc-row mr-calc-row--conc")
+  row2.appendChild(el("span", "mr-calc-rowlabel", `Zawartość w 1 ${unit}:`))
+  const fUnit = mkField("unitMg", `Zawartość ${ing} w 1 ${unit} (mg)`, `mg ${ing}`)
+  row2.appendChild(fUnit.wrap)
+  panel.appendChild(row2)
+  const step = def.splitStep && def.splitStep > 0 ? def.splitStep : 1
+  panel.appendChild(
+    el(
+      "p",
+      "mr-calc-hint",
+      step === 1
+        ? `Wynik zaokrąglany do całych ${unit} (bez dzielenia).`
+        : `Wynik zaokrąglany do kroku ${fmt(step)} ${unit}.`,
+    ),
+  )
+
+  const results = el("table", "mr-calc-results")
+  const thead = el("thead")
+  const hr = el("tr")
+  for (const h of [`${unit} na dawkę`, `${ing} na dawkę`, "Na dobę"]) hr.appendChild(el("th", undefined, h))
+  thead.appendChild(hr)
+  const tbody = el("tbody")
+  const vr = el("tr")
+  const cUnits = el("td")
+  const cSingle = el("td")
+  const cDaily = el("td")
+  vr.appendChild(cUnits)
+  vr.appendChild(cSingle)
+  vr.appendChild(cDaily)
+  tbody.appendChild(vr)
+  results.appendChild(thead)
+  results.appendChild(tbody)
+  panel.appendChild(results)
+
+  const formula = el("p", "mr-calc-formula")
+  panel.appendChild(formula)
+  const msgs = el("div", "mr-calc-msgs")
+  msgs.setAttribute("role", "alert")
+  msgs.setAttribute("aria-live", "polite")
+  panel.appendChild(msgs)
+
+  const ready = el("div", "mr-calc-ready")
+  const readyText = el("p", "mr-calc-ready-text")
+  ready.appendChild(readyText)
+  const readyActions = el("div", "mr-drug-actions")
+  let current: UnitResult | null = null
+  const copyReady = makeCopyButton("Kopiuj", () =>
+    current && !current.blocked && current.readyText ? current.readyText : null,
+  )
+  const copyRx = makeCopyButton("Kopiuj receptę z przeliczoną dawką", () =>
+    current && !current.blocked && current.rxText ? current.rxText : null,
+  )
+  readyActions.appendChild(copyReady)
+  readyActions.appendChild(copyRx)
+  ready.appendChild(readyActions)
+  panel.appendChild(ready)
+
+  const foot = el("div", "mr-calc-foot")
+  const modBadge = el("span", "mr-calc-badge", "Zmodyfikowano")
+  modBadge.hidden = true
+  const resetBtn = el("button", "mr-drug-btn", "Przywróć domyślne")
+  resetBtn.type = "button"
+  foot.appendChild(modBadge)
+  foot.appendChild(resetBtn)
+  panel.appendChild(foot)
+  panel.appendChild(
+    el(
+      "p",
+      "mr-calc-disclaimer",
+      "Narzędzie pomocnicze dla osób wykonujących zawód medyczny. Nie weryfikuje klinicznej poprawności dawki – sprawdź dawkowanie w ChPL. Dane nie są zapisywane.",
+    ),
+  )
+
+  const inputs = { dose: fDose.input, freq: fFreq.input, unitMg: fUnit.input }
+  resetBtn.addEventListener("click", () => {
+    Object.assign(state, defaults)
+    for (const [k, inp] of Object.entries(inputs)) inp.value = state[k as keyof typeof state]
+    update()
+  })
+
+  function update() {
+    const dz = parseNum(state.dose)
+    const fr = parseNum(state.freq)
+    const um = parseNum(state.unitMg)
+    const isBad = (v: number | null) => v === null || Number.isNaN(v) || v <= 0
+    for (const [inp, v] of [
+      [fDose.input, dz],
+      [fFreq.input, fr],
+      [fUnit.input, um],
+    ] as [HTMLInputElement, number | null][]) {
+      inp.setAttribute("aria-invalid", isBad(v) ? "true" : "false")
+      inp.classList.toggle("is-invalid", isBad(v))
+    }
+    modBadge.hidden = !(Object.keys(defaults) as (keyof typeof defaults)[]).some(
+      (k) => state[k].trim() !== defaults[k].trim(),
+    )
+
+    const hasNaN = [dz, fr, um].some((v) => v !== null && Number.isNaN(v))
+    const res = hasNaN ? null : calculateUnits(def, { dose: dz, freq: fr, unitMg: um }, d)
+    current = res
+    msgs.replaceChildren()
+
+    if (!res || res.errors.length || res.units === null) {
+      cUnits.textContent = "—"
+      cSingle.textContent = "—"
+      cDaily.textContent = "—"
+      formula.textContent = ""
+      readyText.textContent = "—"
+      const list = !res
+        ? ["Wpisz poprawne liczby (np. 12,5). Znak dziesiętny: przecinek lub kropka."]
+        : res.errors.length
+          ? res.errors
+          : res.blocks
+      for (const e of list) msgs.appendChild(el("p", "mr-calc-msg mr-calc-msg--error", e))
+      copyReady.disabled = true
+      copyRx.disabled = true
+      return
+    }
+
+    cUnits.textContent = `${fmt(res.units)} ${unit}`
+    cSingle.textContent = `${fmt(res.singleMg as number)} mg`
+    cDaily.textContent = `${fmt(res.dailyMg as number)} mg (${fmt(res.dailyUnits as number)} ${unit})`
+    formula.textContent = `Wzór: ${res.formula}`
+    readyText.textContent = res.readyText || "—"
+
+    for (const b of res.blocks) msgs.appendChild(el("p", "mr-calc-msg mr-calc-msg--block", b))
+    if (res.blocked) {
+      msgs.appendChild(
+        el("p", "mr-calc-msg mr-calc-msg--block", "Kopiowanie przeliczonej dawki zablokowane. Dawka nie została zmieniona ani obcięta."),
+      )
+    }
+    for (const i of res.infos) msgs.appendChild(el("p", "mr-calc-msg mr-calc-msg--info", i))
+    copyReady.disabled = res.blocked
+    copyRx.disabled = res.blocked
+    readyText.classList.toggle("is-blocked", res.blocked)
+  }
+
+  update()
+  return panel
+}
+
 /* ───────────── karta zaleceń ───────────── */
 
 export function parseRecommendations(src: string): Recommendations | null {
@@ -1138,6 +1460,10 @@ export function buildRecommendations(r: Recommendations): HTMLElement {
 // - niemiarowa | Czynność serca niemiarowa.
 // grupa: Neurologiczne [wiele]  (domyślnie w grupie wybiera się jeden kafelek; [wiele] = można kilka)
 // - bez ubytków | Badanie neurologiczne bez ubytków ogniskowych.
+// grupa: Zaprzecza [wiele] | Zaprzecza: {}.   (grupa zbiorcza: zaznaczone kafelki łączą się po przecinku w jedno zdanie;
+//                                                {} w zdaniu grupy = miejsce na listę; w kafelku liczy się tekst po „|”)
+// - gorączce | gorączce
+// - utracie masy ciała | utracie masy ciała
 // grupa: Parametry [wiele]
 // - RR | Ciśnienie tętnicze {120/80} mmHg.   ({...} = pole do wpisania; tekst w nawiasie to podpowiedź)
 // - tętno | Tętno {} /min, miarowe.           ({} = puste pole; może być kilka pól w jednym zdaniu)
@@ -1151,7 +1477,7 @@ export function buildRecommendations(r: Recommendations): HTMLElement {
 */
 
 export type ExamTile = { label: string; text: string; hints: string[] }
-export type ExamGroup = { title: string; multi: boolean; tiles: ExamTile[] }
+export type ExamGroup = { title: string; multi: boolean; join: string; tiles: ExamTile[] }
 export type ExamPresetItem = { label: string; values: string[] }
 export type ExamPreset = { name: string; items: ExamPresetItem[] }
 export type Exam = { title: string; lines: boolean; groups: ExamGroup[]; presets: ExamPreset[] }
@@ -1201,13 +1527,20 @@ export function parseExam(src: string): Exam | null {
     m = line.match(/^grupa\s*:\s*(.*)$/i)
     if (m) {
       let name = m[1].trim()
+      let join = ""
+      const gbar = name.indexOf("|")
+      if (gbar >= 0) {
+        join = name.slice(gbar + 1).trim()
+        name = name.slice(0, gbar).trim()
+        if (!join.includes("{}")) join = ""
+      }
       let multi = false
       const mm = name.match(/\s*[\[(]\s*(wiele|multi|kilka)\s*[\])]\s*$/i)
       if (mm) {
         multi = true
         name = name.slice(0, mm.index).trim()
       }
-      cur = { title: name, multi, tiles: [] }
+      cur = { title: name, multi, join, tiles: [] }
       out.groups.push(cur)
       continue
     }
@@ -1220,7 +1553,7 @@ export function parseExam(src: string): Exam | null {
       if (!label || !text) continue
       const hints = Array.from(text.matchAll(EXAM_FIELD), (h) => h[1].trim())
       if (!cur) {
-        cur = { title: "", multi: false, tiles: [] }
+        cur = { title: "", multi: false, join: "", tiles: [] }
         out.groups.push(cur)
       }
       cur.tiles.push({ label, text, hints })
@@ -1259,9 +1592,14 @@ export function buildExam(x: Exam): HTMLElement {
   const composed = (): string => {
     const parts: string[] = []
     x.groups.forEach((g, gi) => {
+      const picked: string[] = []
       g.tiles.forEach((_t, ti) => {
-        if (selected[gi].has(ti)) parts.push(tileText(gi, ti))
+        if (selected[gi].has(ti)) picked.push(tileText(gi, ti))
       })
+      if (!picked.length) return
+      // grupa zbiorcza: wszystkie zaznaczone kafelki w jednym zdaniu, po przecinku
+      if (g.join) parts.push(g.join.replace("{}", picked.join(", ")))
+      else parts.push(...picked)
     })
     return parts.join(x.lines ? "\n" : " ")
   }
