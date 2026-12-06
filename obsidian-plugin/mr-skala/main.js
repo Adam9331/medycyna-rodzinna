@@ -17,7 +17,7 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// main.ts
+// src/main.ts
 var main_exports = {};
 __export(main_exports, {
   default: () => MrSkalaPlugin
@@ -25,7 +25,7 @@ __export(main_exports, {
 module.exports = __toCommonJS(main_exports);
 var import_obsidian = require("obsidian");
 
-// skala-core.ts
+// src/skala-core.ts
 var DEFAULT_NOTE = "Narz\u0119dzie ma charakter pomocniczy i nie zast\u0119puje oceny klinicznej ani decyzji lekarza.";
 var COLORS = ["zielony", "zolty", "pomaranczowy", "czerwony"];
 var uid = 0;
@@ -94,11 +94,11 @@ function parseScale(src) {
     } else if (m = line.match(/^opcje\s*:\s*(.+)$/i)) {
       const opts = splitPipes(m[1]);
       if (opts.length >= 2) defaultOptions = opts;
-    } else if (m = line.match(/^wynik\s+(\d+)\s*(?:-|–|—)\s*(\d+)\s*:\s*(.+)$/i)) {
+    } else if (m = line.match(/^wynik\s+(-?\d+)\s*(?:-|–|—)\s*(-?\d+)\s*:\s*(.+)$/i)) {
       pushBand(scale, Number(m[1]), Number(m[2]), m[3]);
-    } else if (m = line.match(/^wynik\s+(\d+)\s*\+\s*:\s*(.+)$/i)) {
+    } else if (m = line.match(/^wynik\s+(-?\d+)\s*\+\s*:\s*(.+)$/i)) {
       pushBand(scale, Number(m[1]), Infinity, m[2]);
-    } else if (m = line.match(/^wynik\s+(\d+)\s*:\s*(.+)$/i)) {
+    } else if (m = line.match(/^wynik\s+(-?\d+)\s*:\s*(.+)$/i)) {
       pushBand(scale, Number(m[1]), Number(m[1]), m[2]);
     } else if (curCrit && (m = line.match(/^[-*]\s+(.+)$/))) {
       curCrit.items.push(m[1].trim());
@@ -464,7 +464,7 @@ function buildCriteria(scale) {
   return root;
 }
 
-// sekcje.ts
+// src/sekcje.ts
 var MIN_HEADINGS = 2;
 var SIZER = ".markdown-preview-view .markdown-preview-sizer";
 var SKIP_CONTAINER = ".markdown-embed, .hover-popover, .popover, .canvas-node";
@@ -600,7 +600,7 @@ function startSections(plugin, isEnabled) {
   };
 }
 
-// lek-core.ts
+// src/lek-core.ts
 function drugKind(typ) {
   const t = (typ || "").trim().toLowerCase().replace(/[.\s]/g, "");
   if (!t) return "";
@@ -2055,7 +2055,7 @@ function buildFlow(x) {
   return root;
 }
 
-// main.ts
+// src/main.ts
 var MrSkalaPlugin = class extends import_obsidian.Plugin {
   constructor() {
     super(...arguments);

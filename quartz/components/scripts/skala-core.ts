@@ -141,11 +141,11 @@ export function parseScale(src: string): Scale | null {
     } else if ((m = line.match(/^opcje\s*:\s*(.+)$/i))) {
       const opts = splitPipes(m[1])
       if (opts.length >= 2) defaultOptions = opts
-    } else if ((m = line.match(/^wynik\s+(\d+)\s*(?:-|–|—)\s*(\d+)\s*:\s*(.+)$/i))) {
+    } else if ((m = line.match(/^wynik\s+(-?\d+)\s*(?:-|–|—)\s*(-?\d+)\s*:\s*(.+)$/i))) {
       pushBand(scale, Number(m[1]), Number(m[2]), m[3])
-    } else if ((m = line.match(/^wynik\s+(\d+)\s*\+\s*:\s*(.+)$/i))) {
+    } else if ((m = line.match(/^wynik\s+(-?\d+)\s*\+\s*:\s*(.+)$/i))) {
       pushBand(scale, Number(m[1]), Infinity, m[2])
-    } else if ((m = line.match(/^wynik\s+(\d+)\s*:\s*(.+)$/i))) {
+    } else if ((m = line.match(/^wynik\s+(-?\d+)\s*:\s*(.+)$/i))) {
       pushBand(scale, Number(m[1]), Number(m[1]), m[2])
     } else if (curCrit && (m = line.match(/^[-*]\s+(.+)$/))) {
       curCrit.items.push(m[1].trim())
