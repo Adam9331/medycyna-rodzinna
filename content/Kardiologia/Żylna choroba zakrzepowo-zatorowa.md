@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-12-06T07:22:50.461Z
-modified: 2026-12-06T11:11:27.275Z
-published: 2026-12-06T11:11:27.275Z
+modified: 2026-12-06T11:22:41.408Z
+published: 2026-12-06T11:22:41.408Z
 ---
 
 # Leczenie zakrzepicy
@@ -40,6 +40,64 @@ wynik -2-0: Małe prawdopodobieństwo ZŻG | Rozważ oznaczenie D-dimerów; ujem
 wynik 1-2: Pośrednie prawdopodobieństwo ZŻG | D-dimery (najlepiej wysokoczułe) lub USG uciskowe. | zolty
 wynik 3+: Duże prawdopodobieństwo ZŻG | Wskazane USG uciskowe żył; nie opieraj wykluczenia na samych D-dimerach. | czerwony
 zrodlo: Wells PS i wsp., 1997 / 2003
+```
+
+## Badanie fizykalne
+
+```badanie
+tytul: Badanie fizykalne – podejrzenie zakrzepicy żył głębokich
+zestaw: Bez cech ZŻG | stan dobry, tętno miarowe, szmer prawidłowy, tony czyste, brzuch miękki, brak obrzęku, bez bolesności uciskowej, Homans ujemny, tętno obwodowe zachowane, kończyna przeciwna bez zmian
+zestaw: Typowa ZŻG podudzia | stan dobry, tętno miarowe, szmer prawidłowy, tony czyste, obrzęk łydki, bolesność w łydce, ucieplenie, obrzęk ciastowaty, tętno obwodowe zachowane
+zestaw: Typowa ZŻG udowo-biodrowa | stan dobry, tętno miarowe, szmer prawidłowy, tony czyste, obrzęk całej kończyny, bolesność na udzie, ucieplenie, obrzęk ciastowaty, żylne krążenie oboczne, tętno obwodowe zachowane
+grupa: Stan ogólny
+- stan dobry | Stan ogólny dobry, w kontakcie logicznym.
+- stan średni | Stan ogólny średni.
+- stan ciężki | Stan ogólny ciężki.
+grupa: Ciśnienie tętnicze
+- RR | Ciśnienie tętnicze {} mmHg.
+grupa: Tętno
+- tętno miarowe | Tętno {} /min, miarowe.
+- tętno niemiarowe | Tętno {} /min, niemiarowe.
+grupa: Saturacja
+- SpO2 | Saturacja {} % w powietrzu atmosferycznym.
+grupa: Układ oddechowy
+- szmer prawidłowy | Nad polami płucnymi szmer pęcherzykowy prawidłowy, bez zjawisk osłuchowych.
+- zmiany osłuchowe | Nad polami płucnymi {}.
+grupa: Serce
+- tony czyste | Tony serca czyste, bez szmerów.
+- szmer nad sercem | Tony serca z szumem {}.
+grupa: Brzuch
+- brzuch miękki | Brzuch miękki, niebolesny, bez oporów patologicznych.
+- brzuch zmieniony | Brzuch {}.
+grupa: Kończyna objęta
+- prawa kończyna | Objawy dotyczą prawej kończyny dolnej.
+- lewa kończyna | Objawy dotyczą lewej kończyny dolnej.
+- obie kończyny | Objawy dotyczą obu kończyn dolnych.
+grupa: Obrzęk
+- brak obrzęku | Bez obrzęku kończyn dolnych.
+- obrzęk łydki | Obrzęk podudzia.
+- obrzęk całej kończyny | Obrzęk całej kończyny dolnej.
+grupa: Obwód łydek (pomiar łydek 10 cm poniżej guzowatości)
+- piszczeli prawa,lewa,różnica| Obwód łydki 10 cm poniżej guzowatości piszczeli: prawa {} cm, lewa {} cm, różnica {} cm.
+grupa: Cechy miejscowe [wiele] | Ponadto: {}.
+- ucieplenie | ucieplenie skóry
+- zaczerwienienie | zaczerwienienie skóry
+- zasinienie | zasinienie kończyny
+- obrzęk ciastowaty | obrzęk ciastowaty (z dołkiem po ucisku)
+- żylne krążenie oboczne | widoczne powierzchowne żylne krążenie oboczne (nie żylaki)
+- żylaki | żylaki kończyn dolnych
+- zmiany troficzne | zmiany troficzne skóry
+grupa: Bolesność uciskowa
+- bez bolesności uciskowej | Bez bolesności uciskowej wzdłuż żył głębokich.
+- bolesność w łydce | Bolesność uciskowa wzdłuż żył głębokich podudzia.
+- bolesność w dole podkolanowym | Bolesność uciskowa w dole podkolanowym.
+- bolesność na udzie | Bolesność uciskowa wzdłuż żył głębokich uda.
+grupa: Objaw Homansa
+- Homans ujemny | Objaw Homansa ujemny.
+- Homans dodatni | Objaw Homansa dodatni.
+grupa: Tętno na tętnicach obwodowych
+- tętno obwodowe zachowane | Tętno na tętnicach grzbietowych stopy i piszczelowych tylnych zachowane, symetryczne.
+- tętno obwodowe osłabione | Tętno na tętnicach obwodowych osłabione: {}.
 ```
 
 ## Skrypt kliniczny
