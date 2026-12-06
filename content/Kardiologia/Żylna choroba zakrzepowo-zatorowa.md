@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-12-06T07:22:50.461Z
-modified: 2026-12-06T07:51:33.204Z
-published: 2026-12-06T07:51:33.204Z
+modified: 2026-12-06T08:28:57.090Z
+published: 2026-12-06T08:28:57.090Z
 ---
 
 # Leczenie zakrzepicy
@@ -35,23 +35,22 @@ Każdy udokumentowany epizod **zakrzepicy żył głębokich** (kończyn dolnych 
   - ryzyko poważnego krwawienia różniło się ok. 5-krotnie, a klinicznie istotne krwawienia były **przy apiksabanie rzadsze o ponad połowę** (zwłaszcza przedłużone krwawienia miesiączkowe, krwawienia z przewodu pokarmowego i układu moczowo-płciowego)
   - amerykański dokument zaleca rozważenie apiksabanu jako leku z wyboru w ostrej ŻChZZ, jeśli planowany jest DOAC i nie ma przeciwwskazań
   - poprawiła się dostępność cenowa apiksabanu dzięki generykom
-- **Dobór leku w szczególnych grupach:**
-  - **PChN stadium 4** (klirens kreatyniny <30 ml/min): apiksaban lub rywaroksaban mogą być stosowane, z uwzględnieniem sytuacji klinicznej
-  - **PChN stadium 5 i hemodializoterapia:** słabe zalecenie ekspertów europejskich dopuszcza rozważenie apiksabanu **2,5 mg 2×/d**; to zastosowanie nie było uwzględnione w ChPL
-  - **Choroba wątroby, klasa B wg Childa-Pugha:** można rozważyć dabigatran lub apiksaban; **rywaroksaban przeciwwskazany**
-  - **Podeszły wiek i zespół kruchości:** apiksaban jako lek o korzystnym profilu bezpieczeństwa
-  - **Znaczna otyłość** (BMI ≥40 kg/m² lub masa ≥ ok. 120 kg): omówiono pełne dawki apiksabanu lub rywaroksabanu; na początku leczenia preferowane nad dabigatranem (dane o większym ryzyku nawrotu przy dabigatranie); stabilne leczenie dabigatranem nie wymaga automatycznej zmiany
-  - **Operacja bariatryczna:** przez pierwszy miesiąc ostrożność i heparyna drobnocząsteczkowa
-  - **Ryzyko krwawienia:** wg opinii ekspertów amerykańskich preferowany apiksaban, w drugiej kolejności zredukowana dawka dabigatranu
-  - **Pacjenci onkologiczni:** apiksaban lub rywaroksaban, jeśli leczenie doustne jest odpowiednie klinicznie,leczenie doustne wygodne ambulatoryjnie; w szpitalu heparyna bywa praktyczniejsza , u wybranych chorych można rozważyć redukcję dawki apiksabanu **tromboprofilaktykę ambulatoryjną** rozważa się u chorych z dużym ryzykiem zakrzepowym
-- **Nawrót podczas leczenia przeciwkrzepliwego:**
-  - nawrót na leku doustnym: odstawić go i podać **terapeutyczną dawkę LMWH przez co najmniej 4 tygodnie**, potem ocenić dalsze leczenie
+
+## Dobór leku w szczególnych grupach:
+
+![[attachments/Pasted image 20261206092507.png]]
+
+## Nawrót podczas leczenia przeciwkrzepliwego
+
+- nawrót na leku doustnym: odstawić go i podać **terapeutyczną dawkę LMWH przez co najmniej 4 tygodnie**, potem ocenić dalsze leczenie
   - ustal, czy lek był rzeczywiście przyjmowany i wchłaniany (brak recepty, wyjazd, przerwa w terapii, biegunka)
   - DOAC działają krótko, więc kilkudniowa przerwa może zwiększyć ryzyko nawrotu
   - możliwe oznaczenie stężenia leku w wyspecjalizowanym ośrodku
-  - nawrót na terapeutycznej dawce LMWH: rozważ zwiększenie dawki o **20–25%**; jeśli wcześniej dawka profilaktyczna lub pośrednia, stosuje się dawkę terapeutyczną
-- **Redukcja dawki w prewencji wtórnej:**
-  - po 3–6 mies., typowo po 6, można rozważyć redukcję dawki apiksabanu lub rywaroksabanu przy kontynuacji
+  - nawrót na terapeutycznej dawce LMWH: rozważ zwiększenie dawki o **20–25%**; jeśli wcześniej dawka profilaktyczna lub pośrednia, stosuje się dawkę terapeutyczne
+
+## Redukcja dawki w prewencji wtórnej:
+
+- po 3–6 mies., typowo po 6, można rozważyć redukcję dawki apiksabanu lub rywaroksabanu przy kontynuacji
   - cel: mniej krwawień przy zachowanej skuteczności
   - pozostałości w USG po kilku miesiącach mogą być zmianami bliznowatymi, a nie materiałem, który będzie się dalej rozpuszczał
 - **Czas leczenia i ryzyko nawrotu:**
@@ -59,7 +58,7 @@ Każdy udokumentowany epizod **zakrzepicy żył głębokich** (kończyn dolnych 
   - **zakończenie leczenia po ≥3 miesiącach** można rozważyć m.in. po pierwszej zakrzepicy podudzia lub po ustąpieniu przejściowego czynnika ryzyka (odstawiona **antykoncepcja hormonalna, ciąża lub połóg bez trombofilii, przejściowa hospitalizacja lub uraz)**
   - przy umiarkowanym ryzyku kluczowa jest rozmowa o korzyściach i zagrożeniach; preferencje pacjenta mogą przesądzić o zakończeniu terapii (**udokumentuj**)
 
-### Leczenie farmakologiczne
+## Leczenie farmakologiczne
 
 - **apiksaban**
 
@@ -137,13 +136,16 @@ informacje:
 ```
 
 - **heparyna drobnocząsteczkowa (LMWH)**
-  - może być stosowana, jeśli jest odpowiednia dla pacjenta i akceptowana, ale **nie uzasadnia skrócenia leczenia do 10 dni**
+  - może być stosowana, jeśli jest odpowiednia dla pacjenta i akceptowana
   - nawrót podczas leczenia doustnego: terapeutyczna dawka LMWH **≥4 tygodnie**; nawrót na terapeutycznej dawce: zwiększ o **20–25%**; po dawce profilaktycznej lub pośredniej: dawka terapeutyczna
   - **pierwszy miesiąc po operacji bariatrycznej:** zasadne LMWH
 - **antagoniści witaminy K (warfaryna, acenokumarol)**
   - istotni m.in. przy dobrze udokumentowanym [[Zespół antyfosfolipidowy (APS)]] \*\*\*\* lub sztucznych zastawkach
   - wymagają monitorowania; stabilną antykoagulację osiąga ok. 30% pacjentów (wg prelegentki)
 - **sulodeksyd / kwas acetylosalicylowy**
+
+> [!warning]
+> znacznie mniej skuteczne formy prewencji; dla pacjenta, który odmawia leczenia przeciwkrzepliwego
 
 ```lek
 nazwa: Vessel Due F
@@ -157,20 +159,13 @@ informacje:
 - nazwa handlowa i kategoria dostępności z mojej wiedzy, nie z wykładu
 ```
 
-- znacznie mniej skuteczne formy prewencji; dla pacjenta, który odmawia leczenia przeciwkrzepliwego
-  - sulodeksyd w omawianym dawkowaniu: 2 kapsułki 2×/d
-  - **udokumentuj odmowę** leczenia
+- sulodeksyd w omawianym dawkowaniu: 2 kapsułki 2×/d
+- **udokumentuj odmowę** leczenia
 
 ## Praktyka w gabinecie
 
 - Korzystaj z **wielotowarzystwowych polskich wytycznych z 2025 r.** jako punktu odniesienia
-
 - Każdą udokumentowaną zakrzepicę lecz **co najmniej 3 miesiące**; nie skracaj do 10 dni LMWH
-
 - Przy wyborze leku uwzględnij: ryzyko krwawienia, chorobę nerek lub wątroby, otyłość, nowotwór, wcześniejszą zatorowość płucną
-
 - Rozmawiaj z pacjentem o **przedłużonej prewencji wtórnej** i, gdy jest właściwa, rozważ **zredukowane dawki** apiksabanu lub rywaroksabanu
-
 - **Udokumentuj**: preferencję pacjenta o zakończeniu terapii oraz odmowę leczenia
-
--

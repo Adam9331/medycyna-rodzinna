@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-12-06T07:49:50.390Z
-modified: 2026-12-06T08:07:31.203Z
-published: 2026-12-06T08:07:31.203Z
+modified: 2026-12-06T08:30:42.553Z
+published: 2026-12-06T08:30:42.553Z
 ---
 
 # Zespół antyfosfolipidowy (APS)
@@ -86,6 +86,24 @@ Zespół antyfosfolipidowy (APS) to nabyty stan nadkrzepliwości charakteryzują
 
 # Leczenie zespołu antyfosfolipidowego (APS)
 
+## Leczenie potwierdzonego APS
+
+```schemat
+tytul: Praktyczny schemat rozpoczęcia leczenia
+etap: Dzień 1.
+- Enoksaparyna 1 mg/kg mc. s.c. co 12 h (przy odpowiedniej funkcji nerek).
+- Warfaryna 5 mg 1 × dz. **LUB** acenokumarol 2–4 mg 1 × dz.
+- Wyjściowo: INR, APTT, morfologia, kreatynina, parametry wątrobowe.
+etap: Dni 2.–5.
+- Kontynuacja HDCz w dawce terapeutycznej.
+- Kontrola INR.
+- Modyfikacja dawkowania VKA zależnie od INR.
+etap: Dzień 5. lub później | Odstawienie HDCz po spełnieniu obu warunków:
+- Minimum 5 dni jednoczesnego stosowania HDCz i VKA.
+- INR w zakresie terapeutycznym przez 2 kolejne dni.
+etap: Leczenie przewlekłe | Monoterapia VKA pod kontrolą INR 2,0–3,0.
+```
+
 ## Ostre incydenty zakrzepowe
 
 - **Leczenie**: Jak u pacjentów bez APS, poza przypadkiem katastrofalnego APS, który wymaga intensywnej terapii.
@@ -151,12 +169,6 @@ informacje:
 
 - **Hydroksychlorochina w APS**
 
-> [!info] Ważne
-> Przed włączeniem: **skierowanie do okulisty**, kreatynina, próby wątrobowe, morfologia
-> Sprawdź **listę leków** pacjenta pod kątem leków wydłużających QT; przy czynnikach ryzyka wykonaj EKG
-> Zapisz w dokumentacji **datę badania okulistycznego** i przypomnij o kontroli co roku po 5 latach stosowania
-> Przy pogorszeniu widzenia lub zaburzeniach rytmu: rozważ odstawienie i konsultację
-
 ```lek
 nazwa: Plaquenil
 substancja: hydroksychlorochina
@@ -172,25 +184,13 @@ informacje:
 - nazwa handlowa, dawki i kategoria dostępności z mojej wiedzy, nie z wykładu; sprawdź ChPL preparatu i wytyczne reumatologiczne
 ```
 
-## Leczenie potwierdzonego APS
+> [!info] Ważne
+> Przed włączeniem: **skierowanie do okulisty**, kreatynina, próby wątrobowe, morfologia
+> Sprawdź **listę leków** pacjenta pod kątem leków wydłużających QT; przy czynnikach ryzyka wykonaj EKG
+> Zapisz w dokumentacji **datę badania okulistycznego** i przypomnij o kontroli co roku po 5 latach stosowania
+> Przy pogorszeniu widzenia lub zaburzeniach rytmu: rozważ odstawienie i konsultację
 
-```schemat
-tytul: Praktyczny schemat rozpoczęcia leczenia
-etap: Dzień 1.
-- Enoksaparyna 1 mg/kg mc. s.c. co 12 h (przy odpowiedniej funkcji nerek).
-- Warfaryna 5 mg 1 × dz. **LUB** acenokumarol 2–4 mg 1 × dz.
-- Wyjściowo: INR, APTT, morfologia, kreatynina, parametry wątrobowe.
-etap: Dni 2.–5.
-- Kontynuacja HDCz w dawce terapeutycznej.
-- Kontrola INR.
-- Modyfikacja dawkowania VKA zależnie od INR.
-etap: Dzień 5. lub później | Odstawienie HDCz po spełnieniu obu warunków:
-- Minimum 5 dni jednoczesnego stosowania HDCz i VKA.
-- INR w zakresie terapeutycznym przez 2 kolejne dni.
-etap: Leczenie przewlekłe | Monoterapia VKA pod kontrolą INR 2,0–3,0.
-```
-
-- **Warfaryna w APS (leczenie początkowe i modyfikacje)**
+## Warfaryna w APS (leczenie początkowe i modyfikacje)
 
 ```lek
 nazwa: Warfin
@@ -210,7 +210,7 @@ informacje:
 - DOAC w APS nie są lekami pierwszego wyboru (zwłaszcza potrójnie dodatni profil i zakrzepica tętnicza)
 ```
 
-- **Acenokumarol w APS**
+## Acenokumarol w APS
 
 ```lek
 nazwa: Acenokumarol WZF
