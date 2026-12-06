@@ -1752,3 +1752,93 @@ export function buildExam(x: Exam): HTMLElement {
   update()
   return root
 }
+
+
+/* ───────────── schemat postępowania (```schemat) ─────────────
+//
+// SKŁADNIA:
+// ```schemat
+// tytul: Praktyczny schemat rozpoczęcia leczenia
+// etap: Dzień 1.
+// - Enoksaparyna 1 mg/kg s.c. co 12 h.
+// - Warfaryna 5 mg 1 × dz. **LUB** acenokumarol 2–4 mg 1 × dz.
+// etap: Dzień 5. lub później | Odstawienie HDCz po spełnieniu obu warunków:
+// - Minimum 5 dni jednoczesnego stosowania HDCz i VKA.
+// - INR w zakresie terapeutycznym przez 2 kolejne dni.
+// etap: Leczenie przewlekłe | Monoterapia VKA pod kontrolą INR 2,0–3,0.
+// ```
+// „etap:” = ramka kroku (po „|” opcjonalny tekst wstępny). Linie „- ...” to punkty, zwykłe linie to akapity.
+// Między etapami rysowana jest strzałka; ostatni etap jest wyróżniony.
+*/
+
+export type FlowStep = { title: string; paras: string[]; items: string[] }
+export type Flow = { title: string; steps: FlowStep[] }
+
+export function parseFlow(src: string): Flow | null {
+  const out: Flow = { title: "", steps: [] }
+  let cur: FlowStep | null = null
+  for (const raw of src.replace(/\r\n/g, "\n").split("\n")) {
+    const line = raw.trim()
+    if (!line || line.startsWith("//")) continue
+    let m = line.match(/^tytu[lł]\s*:\s*(.*)$/i)
+    if (m) {
+      out.title = m[1].trim()
+      continue
+    }
+    m = line.match(/^(?:etap|krok)\s*:\s*(.*)$/i)
+    if (m) {
+      const bar = m[1].indexOf("|")
+      const title = (bar >= 0 ? m[1].slice(0, bar) : m[1]).trim()
+      const intro = bar >= 0 ? m[1].slice(bar + 1).trim() : ""
+      if (!title) continue
+      cur = { title, paras: intro ? [intro] : [], items: [] }
+      out.steps.push(cur)
+      continue
+    }
+    if (!cur) continue
+    m = line.match(/^[-*•]\s+(.*)$/)
+    if (m) cur.items.push(m[1].trim())
+    else cur.paras.push(line)
+  }
+  return out.steps.length ? out : null
+}
+
+export function buildFlow(x: Flow): HTMLElement {
+  const root = el("article", "mr-rec mr-flow")
+  if (x.title) {
+    const head = el("div", "mr-rec-head")
+    head.appendChild(el("h4", "mr-rec-title", x.title))
+    root.appendChild(head)
+  }
+  const list = el("div", "mr-flow-steps")
+  x.steps.forEach((s, i) => {
+    const last = i === x.steps.length - 1
+    const box = el("div", last && x.steps.length > 1 ? "mr-flow-step is-final" : "mr-flow-step")
+    const t = el("div", "mr-flow-step-title")
+    appendRich(t, s.title)
+    box.appendChild(t)
+    s.paras.forEach((p) => {
+      const pe = el("p", "mr-flow-step-text")
+      appendRich(pe, p)
+      box.appendChild(pe)
+    })
+    if (s.items.length) {
+      const ul = el("ul", "mr-flow-list")
+      s.items.forEach((it) => {
+        const li = el("li")
+        appendRich(li, it)
+        ul.appendChild(li)
+      })
+      box.appendChild(ul)
+    }
+    list.appendChild(box)
+    if (!last) {
+      const arrow = el("div", "mr-flow-arrow")
+      arrow.setAttribute("aria-hidden", "true")
+      arrow.appendChild(icon("chevron-down"))
+      list.appendChild(arrow)
+    }
+  })
+  root.appendChild(list)
+  return root
+}

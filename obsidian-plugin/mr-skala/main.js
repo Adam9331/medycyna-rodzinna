@@ -1987,6 +1987,73 @@ function buildExam(x) {
   update();
   return root;
 }
+function parseFlow(src) {
+  const out = { title: "", steps: [] };
+  let cur = null;
+  for (const raw of src.replace(/\r\n/g, "\n").split("\n")) {
+    const line = raw.trim();
+    if (!line || line.startsWith("//")) continue;
+    let m = line.match(/^tytu[lł]\s*:\s*(.*)$/i);
+    if (m) {
+      out.title = m[1].trim();
+      continue;
+    }
+    m = line.match(/^(?:etap|krok)\s*:\s*(.*)$/i);
+    if (m) {
+      const bar = m[1].indexOf("|");
+      const title = (bar >= 0 ? m[1].slice(0, bar) : m[1]).trim();
+      const intro = bar >= 0 ? m[1].slice(bar + 1).trim() : "";
+      if (!title) continue;
+      cur = { title, paras: intro ? [intro] : [], items: [] };
+      out.steps.push(cur);
+      continue;
+    }
+    if (!cur) continue;
+    m = line.match(/^[-*•]\s+(.*)$/);
+    if (m) cur.items.push(m[1].trim());
+    else cur.paras.push(line);
+  }
+  return out.steps.length ? out : null;
+}
+function buildFlow(x) {
+  const root = el2("article", "mr-rec mr-flow");
+  if (x.title) {
+    const head = el2("div", "mr-rec-head");
+    head.appendChild(el2("h4", "mr-rec-title", x.title));
+    root.appendChild(head);
+  }
+  const list = el2("div", "mr-flow-steps");
+  x.steps.forEach((s, i) => {
+    const last = i === x.steps.length - 1;
+    const box = el2("div", last && x.steps.length > 1 ? "mr-flow-step is-final" : "mr-flow-step");
+    const t = el2("div", "mr-flow-step-title");
+    appendRich2(t, s.title);
+    box.appendChild(t);
+    s.paras.forEach((p) => {
+      const pe = el2("p", "mr-flow-step-text");
+      appendRich2(pe, p);
+      box.appendChild(pe);
+    });
+    if (s.items.length) {
+      const ul = el2("ul", "mr-flow-list");
+      s.items.forEach((it) => {
+        const li = el2("li");
+        appendRich2(li, it);
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+    list.appendChild(box);
+    if (!last) {
+      const arrow = el2("div", "mr-flow-arrow");
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.appendChild(icon("chevron-down"));
+      list.appendChild(arrow);
+    }
+  });
+  root.appendChild(list);
+  return root;
+}
 
 // main.ts
 var MrSkalaPlugin = class extends import_obsidian.Plugin {
@@ -2024,6 +2091,14 @@ var MrSkalaPlugin = class extends import_obsidian.Plugin {
         return;
       }
       el3.appendChild(buildRecommendations(rec));
+    });
+    this.registerMarkdownCodeBlockProcessor("schemat", (source, el3) => {
+      const flow = parseFlow(source);
+      if (!flow) {
+        el3.createEl("pre", { text: "Pusty schemat: dodaj etapy (\u201Eetap: ...\u201D) i punkty (\u201E- ...\u201D)." });
+        return;
+      }
+      el3.appendChild(buildFlow(flow));
     });
     this.registerMarkdownCodeBlockProcessor("badanie", (source, el3) => {
       const exam = parseExam(source);

@@ -357,7 +357,8 @@
 /* Odporność na motyw Obsidiana: stała czcionka, brak stylów przycisków/nagłówków motywu */
 .block-language-lek,
 .block-language-zalecenia,
-.block-language-badanie {
+.block-language-badanie,
+.block-language-schemat {
   background: transparent !important;
   border: none !important;
   padding: 0 !important;
@@ -1153,4 +1154,49 @@
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
   color: var(--gray) !important;
+}
+
+/* Schemat postępowania (```schemat) */
+.mr-flow-steps {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  margin-top: 0.6rem !important;
+}
+.mr-flow-step {
+  padding: 0.7rem 0.9rem !important;
+  border-radius: 12px !important;
+  background: var(--highlight) !important;
+}
+.mr-flow-step.is-final {
+  border: 2px solid var(--secondary) !important;
+}
+.mr-flow-step-title {
+  font-weight: 700 !important;
+  font-size: 1rem !important;
+  color: var(--dark) !important;
+}
+.mr-flow-step-text {
+  margin: 0.3rem 0 0 !important;
+  font-size: 0.95rem !important;
+  line-height: 1.5 !important;
+}
+.mr-flow-list {
+  margin: 0.4rem 0 0 !important;
+  padding-left: 1.2rem !important;
+  list-style: disc !important;
+  font-size: 0.95rem !important;
+  line-height: 1.5 !important;
+}
+.mr-flow-list li {
+  margin: 0.2rem 0 !important;
+  list-style: disc !important;
+}
+.mr-flow-arrow {
+  display: flex !important;
+  justify-content: center !important;
+  padding: 0.15rem 0 !important;
+  color: var(--gray) !important;
+  font-size: 1.3rem !important;
+  line-height: 1 !important;
 }

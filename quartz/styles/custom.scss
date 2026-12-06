@@ -1604,6 +1604,62 @@ footer p:first-of-type {
     }
 }
 
+// ===== Schemat postępowania (```schemat) =====
+.mr-flow-steps {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 0.6rem;
+}
+
+.mr-flow-step {
+    padding: 0.7rem 0.9rem;
+    border-radius: 12px;
+    background: var(--highlight);
+
+    &.is-final {
+        border: 2px solid var(--secondary);
+    }
+}
+
+.mr-flow-step-title {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--dark);
+}
+
+.mr-flow-step-text {
+    margin: 0.3rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.mr-flow-list {
+    margin: 0.4rem 0 0;
+    padding-left: 1.2rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+
+    li {
+        margin: 0.2rem 0;
+    }
+}
+
+.mr-flow-arrow {
+    display: flex;
+    justify-content: center;
+    padding: 0.15rem 0;
+    color: var(--gray);
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
+@media print {
+    .mr-flow-step {
+        break-inside: avoid;
+    }
+}
+
 // Zwijane sekcje (nagłówki jako ramki) – sekcje.inline.ts
 .mr-sec {
     --mr-card-bg: #ffffff;

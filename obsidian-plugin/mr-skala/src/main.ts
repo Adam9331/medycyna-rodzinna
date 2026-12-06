@@ -8,6 +8,8 @@ import {
   buildRecommendations,
   parseExam,
   buildExam,
+  parseFlow,
+  buildFlow,
 } from "./lek-core"
 
 type Settings = { ramki: boolean }
@@ -49,6 +51,16 @@ export default class MrSkalaPlugin extends Plugin {
         return
       }
       el.appendChild(buildRecommendations(rec))
+    })
+
+    // schemat postępowania: kolejne etapy w ramkach połączone strzałkami
+    this.registerMarkdownCodeBlockProcessor("schemat", (source, el) => {
+      const flow = parseFlow(source)
+      if (!flow) {
+        el.createEl("pre", { text: "Pusty schemat: dodaj etapy („etap: ...”) i punkty („- ...”)." })
+        return
+      }
+      el.appendChild(buildFlow(flow))
     })
 
     // kafelki badania / wywiadu: klik w kafelek dokłada całe zdanie do tekstu do skopiowania
