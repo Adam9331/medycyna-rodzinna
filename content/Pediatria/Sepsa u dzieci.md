@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-12-12T11:02:43.676Z
-modified: 2026-12-12T11:05:18.644Z
-published: 2026-12-12T11:05:18.644Z
+modified: 2026-12-12T11:31:54.599Z
+published: 2026-12-12T11:31:54.599Z
 ---
 
 > [!summary] W pigułce
@@ -180,11 +180,6 @@ informacje: Najważniejsze przy podaniu
 - Zgłoś podejrzenie **inwazyjnej choroby meningokokowej** do sanepidu; profilaktyka u osób z bliskiego kontaktu
 ```
 
-### sepsa u dzieci kategorie ryzyka na co patrzeć
-
-?
-![[attachments/IMG_20250306_141618.jpg]]
-
 #### Inne objawy z wywiadu
 
 - **bezdech**,**postękiwanie**,słabe **piskiwe** dziecko,ciągły **płacz**
@@ -258,39 +253,3 @@ informacje: Najważniejsze przy podaniu
 
 - Dzieci z **mózgowym porażeniem dziecięcym** z **pompą baklofenową** (dokanałową) – awaria lub nagłe przerwanie podawania.
 - **Hipertermia**, **nasilona spastyczność i sztywność**, **drgawki**, **świąd**, zaburzenia świadomości – może imitować sepsę.
-
-### ?
-
-### ?
-
-### ?
-
-### ?
-
-### ?
-
-### ?
-
-### ?
-
-### ?
-
-### ?
-
-### ?
-
-### ?
-
-### ?
-
-### ?
-
-### ?
-
-### ?
-
-### ?
-
-### ?
-
-### ?
