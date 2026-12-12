@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-12-12T11:02:43.676Z
-modified: 2026-12-12T11:31:54.599Z
-published: 2026-12-12T11:31:54.599Z
+modified: 2026-12-12T11:36:35.238Z
+published: 2026-12-12T11:36:35.238Z
 ---
 
 > [!summary] W pigułce
@@ -75,12 +75,10 @@ Najczęściej obserwowanymi objawami są:
 - **Tachypnoe**.
 - **Bezdechy** – zatrzymanie oddechu na **≥20 s**, często z **bradykardią** (zwłaszcza noworodki i niemowlęta).
   Do innych objawów zalicza się:
-
-> • spadek **aktywności**;
-> • bladość lub **szarość** skóry;
-> Przedłużony **czas** **powrotu** włośniczkowego;
-> • **odmowę** przyjmowania pokarmu lub ssania.
-
+- spadek **aktywności**;
+- bladość lub **szarość** skóry;
+- Przedłużony **czas** **powrotu** włośniczkowego;
+- **odmowę** przyjmowania pokarmu lub ssania.
 - U 10-**50**% chorych stwierdza się **wysypkę** krwotoczną
 
 ## Parametry zależne od wieku
