@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-11-13T03:49:35.871Z
-modified: 2026-12-12T09:06:05.220Z
-published: 2026-12-12T09:06:05.220Z
+modified: 2026-12-12T11:38:27.412Z
+published: 2026-12-12T11:38:27.412Z
 ---
 
 # Wrodzony przerost nadnerczy (WPN)
@@ -126,7 +126,7 @@ grupa: Brzuch
 
 - inne stany powodujące odwodnienie i kwasice,
   **ostry** nieżyt żołądkowo-jelitowy,
-  **posocznica**, →  [[sepsa  u dzieci]]
+  **posocznica**, →  [[Sepsa u dzieci]]
   **wymioty** spowodowane zwiększonym ciśnieniem wewnątrzczaszkowym (takim jak zapalenie opon, krawienie **śródczaszkowe** **wodogłowie**) → [[wodogłowie]]
   kwasica nerkowa - cewkowa, choroby metaboliczne,
 - chlustające wymioty → **zwężenie** **odźwiernika** → objawy w podobnym wieku do WPN (pierwsze tygodnie życia)
