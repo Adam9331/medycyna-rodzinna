@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-12-12T11:02:43.676Z
-modified: 2026-12-12T11:36:35.238Z
-published: 2026-12-12T11:36:35.238Z
+modified: 2026-12-13T08:48:42.075Z
+published: 2026-12-13T08:48:42.075Z
 ---
 
 > [!summary] W pigułce
@@ -17,28 +17,19 @@ published: 2026-12-12T11:36:35.238Z
 
 ### Algorytm postępowania przy podejrzeniu sepsy
 
-```mermaid
-flowchart TD
-    A["Podejrzenie sepsy u dziecka<br/>oceń kryteria ryzyka"] --> H["🔴 Ryzyko WYSOKIE<br/>≥1 kryterium"]
-    A --> M["🟠 Ryzyko POŚREDNIE"]
-    A --> L["🟢 Ryzyko NISKIE"]
-
-    H --> SOR["🚑 PILNIE SOR z zapleczem OIT"]
-
-    M --> Q1{"Obniżona odporność?"}
-    Q1 -- TAK --> SOR
-    Q1 -- NIE --> Q2{"Czy można rozpoznać<br/>i leczyć poza szpitalem?"}
-    Q2 -- NIE --> SOR
-    Q2 -- TAK --> D["Leczenie zgodnie z rozpoznaniem<br/>+ kiedy i gdzie wrócić przy pogorszeniu"]
-
-    L --> E["Edukacja rodzica:<br/>objawy alarmowe do obserwacji<br/>+ gdzie szukać pomocy"]
-
-    classDef red fill:#f8d7da,stroke:#c0392b,color:#7b1d1d
-    classDef orange fill:#fde7d1,stroke:#d68910,color:#7e5109
-    classDef green fill:#d4efdf,stroke:#1e8449,color:#145a32
-    class H,SOR red
-    class M,Q1,Q2,D orange
-    class L,E green
+```schemat
+tytul: Postępowanie przy podejrzeniu sepsy u dziecka
+etap: 1. Oceń kryteria ryzyka | Według tabeli kryteriów poniżej.
+etap: 🔴 Ryzyko wysokie? | ≥1 kryterium wysokiego ryzyka
+- **TAK → 🚑 PILNIE SOR z zapleczem OIT**
+- NIE → przejdź dalej
+etap: 🟠 Ryzyko pośrednie?
+- Obniżona odporność → **🚑 SOR**
+- Nie można rozpoznać i leczyć poza szpitalem → **🚑 SOR**
+- Można leczyć poza szpitalem → leczenie zgodnie z rozpoznaniem + **kiedy i gdzie wrócić przy pogorszeniu**
+etap: 🟢 Ryzyko niskie | Edukacja rodzica:
+- objawy alarmowe do obserwacji,
+- gdzie szukać pomocy.
 ```
 
 | Ryzyko           | Przykładowe kryteria                                                                                                                                                                                                                                                                                       |
