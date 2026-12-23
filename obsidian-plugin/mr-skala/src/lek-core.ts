@@ -460,6 +460,16 @@ export type CalcResult = {
   rxText: string | null
   formula: string
   blocked: boolean
+  // dawka obcięta do limitów z karty – tylko gdy jedyną przyczyną blokady jest przekroczenie dawki maksymalnej
+  cap: CalcCap | null
+}
+
+export type CalcCap = {
+  singleMg: number
+  dailyMg: number
+  singleMl: number | null
+  readyText: string
+  rxText: string
 }
 
 export function timesText(n: number): string {
@@ -480,6 +490,7 @@ export function calculate(def: CalcDef, inp: CalcInput, drug: Drug): CalcResult 
     rxText: null,
     formula: "",
     blocked: false,
+    cap: null,
   }
   const ok = (v: number | null): v is number => v !== null && Number.isFinite(v) && v > 0
 
@@ -545,6 +556,8 @@ export function calculate(def: CalcDef, inp: CalcInput, drug: Drug): CalcResult 
   // limity i ograniczenia
   const EPS = 1e-9
   const hasAnyLimit = def.maxSingleMg !== null || def.maxDailyMg !== null
+  let exceededSingle = false
+  let exceededDaily = false
   if (!hasAnyLimit) {
     r.infos.push(
       "Nie zdefiniowano maksymalnych dawek dla tego leku – nie można zweryfikować bezpieczeństwa dawkowania.",
@@ -553,6 +566,7 @@ export function calculate(def: CalcDef, inp: CalcInput, drug: Drug): CalcResult 
     if (def.maxSingleMg === null) {
       r.infos.push("Brak zdefiniowanej maksymalnej dawki jednorazowej – nie sprawdzono.")
     } else if (singleMg > def.maxSingleMg + EPS) {
+      exceededSingle = true
       r.blocks.push(
         `Przekroczono maksymalną dawkę jednorazową: ${fmt(singleMg)} mg > ${fmt(def.maxSingleMg)} mg.`,
       )
@@ -560,6 +574,7 @@ export function calculate(def: CalcDef, inp: CalcInput, drug: Drug): CalcResult 
     if (def.maxDailyMg === null) {
       r.infos.push("Brak zdefiniowanej maksymalnej dawki dobowej – nie sprawdzono.")
     } else if (dailyMg > def.maxDailyMg + EPS) {
+      exceededDaily = true
       r.blocks.push(
         `Przekroczono maksymalną dawkę dobową: ${fmt(dailyMg)} mg > ${fmt(def.maxDailyMg)} mg.`,
       )
@@ -591,6 +606,39 @@ export function calculate(def: CalcDef, inp: CalcInput, drug: Drug): CalcResult 
   r.rxText = drug.isRx
     ? `${drug.rpPrefix} ${drug.name}\n${drug.dsPrefix} ${route}${r.readyText}`
     : `${drug.name}\n${route}${r.readyText}`
+
+  // dawka maksymalna z karty: tylko gdy blokada wynika wyłącznie z przekroczenia limitów dawki
+  // (nie przy ograniczeniach wieku/masy – wtedy lek może nie być wskazany w ogóle)
+  const doseBlocks = (exceededSingle ? 1 : 0) + (exceededDaily ? 1 : 0)
+  if (doseBlocks > 0 && r.blocks.length === doseBlocks) {
+    let capMg = singleMg
+    if (def.maxSingleMg !== null) capMg = Math.min(capMg, def.maxSingleMg)
+    if (def.maxDailyMg !== null) capMg = Math.min(capMg, def.maxDailyMg / freq)
+    let capMl: number | null = null
+    if (hasConc) {
+      const cmg = inp.concMg as number
+      const cml = inp.concMl as number
+      capMl = (capMg * cml) / cmg
+      if (def.roundMl && def.roundMl > 0) {
+        // zaokrąglamy w dół do kroku, żeby nie przekroczyć limitu
+        capMl = Number((Math.floor(capMl / def.roundMl + 1e-9) * def.roundMl).toFixed(6))
+        capMg = (capMl * cmg) / cml
+      }
+    }
+    if (capMg > 0) {
+      const capVol = capMl !== null ? ` (${fmt(capMl)} ml)` : ""
+      const capReady = `${fmt(capMg)} mg${capVol} × ${timesText(freq)}`
+      r.cap = {
+        singleMg: capMg,
+        dailyMg: capMg * freq,
+        singleMl: capMl,
+        readyText: capReady,
+        rxText: drug.isRx
+          ? `${drug.rpPrefix} ${drug.name}\n${drug.dsPrefix} ${route}${capReady}`
+          : `${drug.name}\n${route}${capReady}`,
+      }
+    }
+  }
   return r
 }
 
@@ -1050,6 +1098,24 @@ function buildCalculator(d: Drug, def: CalcDef, id: string): HTMLElement {
   ready.appendChild(readyActions)
   panel.appendChild(ready)
 
+  // dawka maksymalna z karty (pokazywana tylko po przekroczeniu limitu)
+  const capBox = el("div", "mr-calc-ready mr-calc-cap")
+  capBox.hidden = true
+  capBox.appendChild(el("p", "mr-calc-cap-title", "Zastosuj dawkę maksymalną z karty:"))
+  const capText = el("p", "mr-calc-ready-text mr-calc-cap-text")
+  capBox.appendChild(capText)
+  const capActions = el("div", "mr-drug-actions")
+  const copyCap = makeCopyButton("Kopiuj dawkę maksymalną", () =>
+    current && current.cap ? current.cap.readyText : null,
+  )
+  const copyCapRx = makeCopyButton("Kopiuj receptę z dawką maksymalną", () =>
+    current && current.cap ? current.cap.rxText : null,
+  )
+  capActions.appendChild(copyCap)
+  capActions.appendChild(copyCapRx)
+  capBox.appendChild(capActions)
+  panel.appendChild(capBox)
+
   // stopka: zmodyfikowano + reset
   const foot = el("div", "mr-calc-foot")
   const modBadge = el("span", "mr-calc-badge", "Zmodyfikowano")
@@ -1152,6 +1218,7 @@ function buildCalculator(d: Drug, def: CalcDef, id: string): HTMLElement {
       scheme.textContent = ""
       formula.textContent = ""
       readyText.textContent = "—"
+      capBox.hidden = true
     }
 
     if (!res || res.errors.length) {
@@ -1177,10 +1244,21 @@ function buildCalculator(d: Drug, def: CalcDef, id: string): HTMLElement {
         el("p", "mr-calc-msg mr-calc-msg--block", "Kopiowanie przeliczonej dawki zablokowane. Dawka nie została zmieniona ani obcięta."),
       )
     }
+    if (res.cap) {
+      msgs.appendChild(
+        el(
+          "p",
+          "mr-calc-msg mr-calc-msg--block",
+          `Konieczne zastosowanie dawki maksymalnej: ${res.cap.readyText}.`,
+        ),
+      )
+    }
     for (const i of res.infos) msgs.appendChild(el("p", "mr-calc-msg mr-calc-msg--info", i))
     copyReady.disabled = res.blocked
     copyRx.disabled = res.blocked
     readyText.classList.toggle("is-blocked", res.blocked)
+    capBox.hidden = !res.cap
+    if (res.cap) capText.textContent = res.cap.readyText
   }
 
   void hasConcDef

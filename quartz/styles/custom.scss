@@ -1350,6 +1350,17 @@ footer p:first-of-type {
     background: var(--mr-card-bg);
 }
 
+.mr-calc-cap {
+    border-color: var(--mr-ok);
+}
+
+.mr-calc-cap-title {
+    margin: 0 0 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--darkgray);
+}
+
 .mr-calc-ready-text {
     margin: 0 0 0.4rem;
     font-size: 1.05rem;

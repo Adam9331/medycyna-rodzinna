@@ -894,6 +894,16 @@
   background: var(--mr-card-bg) !important;
 }
 
+.mr-calc-cap {
+  border-color: var(--mr-ok) !important;
+}
+.mr-calc-cap-title {
+  margin: 0 0 0.3rem !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  color: var(--text-muted) !important;
+}
+
 .mr-calc-ready-text {
   margin: 0 0 0.4rem !important;
   font-size: 1.05rem !important;

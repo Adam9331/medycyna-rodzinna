@@ -29,6 +29,12 @@ var import_obsidian = require("obsidian");
 var DEFAULT_NOTE = "Narz\u0119dzie ma charakter pomocniczy i nie zast\u0119puje oceny klinicznej ani decyzji lekarza.";
 var COLORS = ["zielony", "zolty", "pomaranczowy", "czerwony"];
 var uid = 0;
+function num(s) {
+  return Number(String(s).trim().replace(",", "."));
+}
+function fmtScore(n) {
+  return Number(n.toFixed(2)).toString().replace(".", ",");
+}
 function splitPipes(s) {
   return s.split("|").map((x) => x.trim()).filter((x) => x.length > 0);
 }
@@ -94,12 +100,12 @@ function parseScale(src) {
     } else if (m = line.match(/^opcje\s*:\s*(.+)$/i)) {
       const opts = splitPipes(m[1]);
       if (opts.length >= 2) defaultOptions = opts;
-    } else if (m = line.match(/^wynik\s+(-?\d+)\s*(?:-|–|—)\s*(-?\d+)\s*:\s*(.+)$/i)) {
-      pushBand(scale, Number(m[1]), Number(m[2]), m[3]);
-    } else if (m = line.match(/^wynik\s+(-?\d+)\s*\+\s*:\s*(.+)$/i)) {
-      pushBand(scale, Number(m[1]), Infinity, m[2]);
-    } else if (m = line.match(/^wynik\s+(-?\d+)\s*:\s*(.+)$/i)) {
-      pushBand(scale, Number(m[1]), Number(m[1]), m[2]);
+    } else if (m = line.match(/^wynik\s+(-?\d+(?:[.,]\d+)?)\s*(?:-|–|—)\s*(-?\d+(?:[.,]\d+)?)\s*:\s*(.+)$/i)) {
+      pushBand(scale, num(m[1]), num(m[2]), m[3]);
+    } else if (m = line.match(/^wynik\s+(-?\d+(?:[.,]\d+)?)\s*\+\s*:\s*(.+)$/i)) {
+      pushBand(scale, num(m[1]), Infinity, m[2]);
+    } else if (m = line.match(/^wynik\s+(-?\d+(?:[.,]\d+)?)\s*:\s*(.+)$/i)) {
+      pushBand(scale, num(m[1]), num(m[1]), m[2]);
     } else if (curCrit && (m = line.match(/^[-*]\s+(.+)$/))) {
       curCrit.items.push(m[1].trim());
     } else if (m = line.match(/^[-*]\s+(.+)$/)) {
@@ -107,7 +113,7 @@ function parseScale(src) {
       let points = null;
       const arrow = body.lastIndexOf("=>");
       if (arrow !== -1) {
-        const parsed = splitPipes(body.slice(arrow + 2)).map(Number);
+        const parsed = splitPipes(body.slice(arrow + 2)).map(num);
         if (parsed.length > 0 && parsed.every((n) => !Number.isNaN(n))) {
           points = parsed;
           body = body.slice(0, arrow).trim();
@@ -241,7 +247,7 @@ function buildScoring(scale) {
     result.replaceChildren();
     result.hidden = false;
     result.dataset.color = (_a = band == null ? void 0 : band.color) != null ? _a : "zolty";
-    result.appendChild(el("div", "mr-skala-score", `Wynik: ${score} / ${max} pkt`));
+    result.appendChild(el("div", "mr-skala-score", `Wynik: ${fmtScore(score)} / ${fmtScore(max)} pkt`));
     if (band) {
       const label = el("div", "mr-skala-band");
       appendRich(label, band.label);
@@ -817,7 +823,7 @@ function parseDrug(src) {
   let calc = null;
   if (f.kalkulator && truthy(f.kalkulator)) {
     const errors = [];
-    const num = (key, label, positive = true) => {
+    const num2 = (key, label, positive = true) => {
       const v = parseNum(f[key]);
       if (v === null) return null;
       if (Number.isNaN(v) || positive && v <= 0) {
@@ -838,33 +844,33 @@ function parseDrug(src) {
         "Nie okre\u015Blono trybu dawkowania. Ustaw \u201Etryb: mg/kg/dawke\u201D, \u201Etryb: mg/kg/dobe\u201D albo \u201Etryb: tabletki\u201D."
       );
     }
-    const unitMg = num("zawartosc_mg", "zawartosc_mg");
+    const unitMg = num2("zawartosc_mg", "zawartosc_mg");
     if (mode === "units" && unitMg === null && !errors.some((e) => e.includes("zawartosc_mg"))) {
       errors.push("Tryb \u201Etabletki\u201D wymaga pola \u201Ezawartosc_mg\u201D (mg sk\u0142adnika w 1 tabletce/kapsu\u0142ce).");
     }
-    const concMg = num("stezenie_mg", "stezenie_mg");
-    const concMl = num("stezenie_ml", "stezenie_ml");
+    const concMg = num2("stezenie_mg", "stezenie_mg");
+    const concMl = num2("stezenie_ml", "stezenie_ml");
     if (concMg === null !== (concMl === null)) {
       errors.push("St\u0119\u017Cenie wymaga obu p\xF3l: stezenie_mg i stezenie_ml.");
     }
     calc = {
       mode,
-      defaultDose: num("dawka_domyslna", "dawka_domyslna"),
-      defaultFreq: num("podania_na_dobe", "podania_na_dobe"),
+      defaultDose: num2("dawka_domyslna", "dawka_domyslna"),
+      defaultFreq: num2("podania_na_dobe", "podania_na_dobe"),
       concMg,
       concMl,
-      maxSingleMg: num("maks_dawka_jednorazowa_mg", "maks_dawka_jednorazowa_mg"),
-      maxDailyMg: num("maks_dawka_dobowa_mg", "maks_dawka_dobowa_mg"),
-      weightMin: num("masa_min_kg", "masa_min_kg"),
-      weightMax: num("masa_max_kg", "masa_max_kg"),
-      ageMin: num("wiek_min_mies", "wiek_min_mies", false),
-      ageMax: num("wiek_max_mies", "wiek_max_mies", false),
-      roundMl: num("zaokraglenie_ml", "zaokraglenie_ml"),
+      maxSingleMg: num2("maks_dawka_jednorazowa_mg", "maks_dawka_jednorazowa_mg"),
+      maxDailyMg: num2("maks_dawka_dobowa_mg", "maks_dawka_dobowa_mg"),
+      weightMin: num2("masa_min_kg", "masa_min_kg"),
+      weightMax: num2("masa_max_kg", "masa_max_kg"),
+      ageMin: num2("wiek_min_mies", "wiek_min_mies", false),
+      ageMax: num2("wiek_max_mies", "wiek_max_mies", false),
+      roundMl: num2("zaokraglenie_ml", "zaokraglenie_ml"),
       route: f.droga || "",
       unitMg,
       unitLabel: (f.jednostka || "tabl.").trim(),
       ingredient: (f.skladnik || f.substancja || "").trim(),
-      splitStep: num("podzial", "podzial"),
+      splitStep: num2("podzial", "podzial"),
       errors
     };
   }
@@ -908,7 +914,8 @@ function calculate(def, inp, drug) {
     readyText: null,
     rxText: null,
     formula: "",
-    blocked: false
+    blocked: false,
+    cap: null
   };
   const ok = (v) => v !== null && Number.isFinite(v) && v > 0;
   if (!ok(inp.weight)) r.errors.push("Podaj mas\u0119 cia\u0142a wi\u0119ksz\u0105 od 0 kg.");
@@ -963,6 +970,8 @@ function calculate(def, inp, drug) {
   r.formula = inp.mode === "dose" ? `${fmt(weight)} kg \xD7 ${fmt(dose)} mg/kg/dawk\u0119 = ${fmt(singleMg)} mg na dawk\u0119; \xD7 ${fmt(freq)} = ${fmt(dailyMg)} mg na dob\u0119` : `${fmt(weight)} kg \xD7 ${fmt(dose)} mg/kg/dob\u0119 = ${fmt(dailyMg)} mg na dob\u0119; \xF7 ${fmt(freq)} = ${fmt(singleMg)} mg na dawk\u0119`;
   const EPS = 1e-9;
   const hasAnyLimit = def.maxSingleMg !== null || def.maxDailyMg !== null;
+  let exceededSingle = false;
+  let exceededDaily = false;
   if (!hasAnyLimit) {
     r.infos.push(
       "Nie zdefiniowano maksymalnych dawek dla tego leku \u2013 nie mo\u017Cna zweryfikowa\u0107 bezpiecze\u0144stwa dawkowania."
@@ -971,6 +980,7 @@ function calculate(def, inp, drug) {
     if (def.maxSingleMg === null) {
       r.infos.push("Brak zdefiniowanej maksymalnej dawki jednorazowej \u2013 nie sprawdzono.");
     } else if (singleMg > def.maxSingleMg + EPS) {
+      exceededSingle = true;
       r.blocks.push(
         `Przekroczono maksymaln\u0105 dawk\u0119 jednorazow\u0105: ${fmt(singleMg)} mg > ${fmt(def.maxSingleMg)} mg.`
       );
@@ -978,6 +988,7 @@ function calculate(def, inp, drug) {
     if (def.maxDailyMg === null) {
       r.infos.push("Brak zdefiniowanej maksymalnej dawki dobowej \u2013 nie sprawdzono.");
     } else if (dailyMg > def.maxDailyMg + EPS) {
+      exceededDaily = true;
       r.blocks.push(
         `Przekroczono maksymaln\u0105 dawk\u0119 dobow\u0105: ${fmt(dailyMg)} mg > ${fmt(def.maxDailyMg)} mg.`
       );
@@ -1008,6 +1019,35 @@ function calculate(def, inp, drug) {
   r.rxText = drug.isRx ? `${drug.rpPrefix} ${drug.name}
 ${drug.dsPrefix} ${route}${r.readyText}` : `${drug.name}
 ${route}${r.readyText}`;
+  const doseBlocks = (exceededSingle ? 1 : 0) + (exceededDaily ? 1 : 0);
+  if (doseBlocks > 0 && r.blocks.length === doseBlocks) {
+    let capMg = singleMg;
+    if (def.maxSingleMg !== null) capMg = Math.min(capMg, def.maxSingleMg);
+    if (def.maxDailyMg !== null) capMg = Math.min(capMg, def.maxDailyMg / freq);
+    let capMl = null;
+    if (hasConc) {
+      const cmg = inp.concMg;
+      const cml = inp.concMl;
+      capMl = capMg * cml / cmg;
+      if (def.roundMl && def.roundMl > 0) {
+        capMl = Number((Math.floor(capMl / def.roundMl + 1e-9) * def.roundMl).toFixed(6));
+        capMg = capMl * cmg / cml;
+      }
+    }
+    if (capMg > 0) {
+      const capVol = capMl !== null ? ` (${fmt(capMl)} ml)` : "";
+      const capReady = `${fmt(capMg)} mg${capVol} \xD7 ${timesText(freq)}`;
+      r.cap = {
+        singleMg: capMg,
+        dailyMg: capMg * freq,
+        singleMl: capMl,
+        readyText: capReady,
+        rxText: drug.isRx ? `${drug.rpPrefix} ${drug.name}
+${drug.dsPrefix} ${route}${capReady}` : `${drug.name}
+${route}${capReady}`
+      };
+    }
+  }
   return r;
 }
 function calculateUnits(def, inp, drug) {
@@ -1392,6 +1432,24 @@ function buildCalculator(d, def, id) {
   readyActions.appendChild(copyRx);
   ready.appendChild(readyActions);
   panel.appendChild(ready);
+  const capBox = el2("div", "mr-calc-ready mr-calc-cap");
+  capBox.hidden = true;
+  capBox.appendChild(el2("p", "mr-calc-cap-title", "Zastosuj dawk\u0119 maksymaln\u0105 z karty:"));
+  const capText = el2("p", "mr-calc-ready-text mr-calc-cap-text");
+  capBox.appendChild(capText);
+  const capActions = el2("div", "mr-drug-actions");
+  const copyCap = makeCopyButton(
+    "Kopiuj dawk\u0119 maksymaln\u0105",
+    () => current && current.cap ? current.cap.readyText : null
+  );
+  const copyCapRx = makeCopyButton(
+    "Kopiuj recept\u0119 z dawk\u0105 maksymaln\u0105",
+    () => current && current.cap ? current.cap.rxText : null
+  );
+  capActions.appendChild(copyCap);
+  capActions.appendChild(copyCapRx);
+  capBox.appendChild(capActions);
+  panel.appendChild(capBox);
   const foot = el2("div", "mr-calc-foot");
   const modBadge = el2("span", "mr-calc-badge", "Zmodyfikowano");
   modBadge.hidden = true;
@@ -1474,6 +1532,7 @@ function buildCalculator(d, def, id) {
       scheme.textContent = "";
       formula.textContent = "";
       readyText.textContent = "\u2014";
+      capBox.hidden = true;
     };
     if (!res || res.errors.length) {
       showEmpty();
@@ -1495,10 +1554,21 @@ function buildCalculator(d, def, id) {
         el2("p", "mr-calc-msg mr-calc-msg--block", "Kopiowanie przeliczonej dawki zablokowane. Dawka nie zosta\u0142a zmieniona ani obci\u0119ta.")
       );
     }
+    if (res.cap) {
+      msgs.appendChild(
+        el2(
+          "p",
+          "mr-calc-msg mr-calc-msg--block",
+          `Konieczne zastosowanie dawki maksymalnej: ${res.cap.readyText}.`
+        )
+      );
+    }
     for (const i of res.infos) msgs.appendChild(el2("p", "mr-calc-msg mr-calc-msg--info", i));
     copyReady.disabled = res.blocked;
     copyRx.disabled = res.blocked;
     readyText.classList.toggle("is-blocked", res.blocked);
+    capBox.hidden = !res.cap;
+    if (res.cap) capText.textContent = res.cap.readyText;
   }
   void hasConcDef;
   update();

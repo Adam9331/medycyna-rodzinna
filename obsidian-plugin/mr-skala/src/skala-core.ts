@@ -14,6 +14,7 @@
 //   wynik 0-5: Norma | Brak podejrzenia depresji. | zielony
 //   wynik 6-10: Lekka depresja | Wskazana pogłębiona ocena. | zolty
 //   wynik 11-15: Ciężka depresja | Pilna diagnostyka. | czerwony
+//   (punkty i progi mogą być ułamkowe, np. "=> 0 | 3,5 | 7", "wynik 0-24,5: ...")
 //   zrodlo: Yesavage 1983
 //   uwaga: Własny tekst zamiast domyślnego zastrzeżenia.
 //
@@ -68,6 +69,16 @@ const DEFAULT_NOTE =
   "Narzędzie ma charakter pomocniczy i nie zastępuje oceny klinicznej ani decyzji lekarza."
 const COLORS = ["zielony", "zolty", "pomaranczowy", "czerwony"]
 let uid = 0
+
+// liczba z przecinkiem lub kropką („3,5” = 3.5)
+function num(s: string): number {
+  return Number(String(s).trim().replace(",", "."))
+}
+
+// wynik po polsku: przecinek, bez zbędnych zer i błędów zaokrągleń
+function fmtScore(n: number): string {
+  return Number(n.toFixed(2)).toString().replace(".", ",")
+}
 
 function splitPipes(s: string): string[] {
   return s
@@ -141,12 +152,12 @@ export function parseScale(src: string): Scale | null {
     } else if ((m = line.match(/^opcje\s*:\s*(.+)$/i))) {
       const opts = splitPipes(m[1])
       if (opts.length >= 2) defaultOptions = opts
-    } else if ((m = line.match(/^wynik\s+(-?\d+)\s*(?:-|–|—)\s*(-?\d+)\s*:\s*(.+)$/i))) {
-      pushBand(scale, Number(m[1]), Number(m[2]), m[3])
-    } else if ((m = line.match(/^wynik\s+(-?\d+)\s*\+\s*:\s*(.+)$/i))) {
-      pushBand(scale, Number(m[1]), Infinity, m[2])
-    } else if ((m = line.match(/^wynik\s+(-?\d+)\s*:\s*(.+)$/i))) {
-      pushBand(scale, Number(m[1]), Number(m[1]), m[2])
+    } else if ((m = line.match(/^wynik\s+(-?\d+(?:[.,]\d+)?)\s*(?:-|–|—)\s*(-?\d+(?:[.,]\d+)?)\s*:\s*(.+)$/i))) {
+      pushBand(scale, num(m[1]), num(m[2]), m[3])
+    } else if ((m = line.match(/^wynik\s+(-?\d+(?:[.,]\d+)?)\s*\+\s*:\s*(.+)$/i))) {
+      pushBand(scale, num(m[1]), Infinity, m[2])
+    } else if ((m = line.match(/^wynik\s+(-?\d+(?:[.,]\d+)?)\s*:\s*(.+)$/i))) {
+      pushBand(scale, num(m[1]), num(m[1]), m[2])
     } else if (curCrit && (m = line.match(/^[-*]\s+(.+)$/))) {
       curCrit.items.push(m[1].trim())
     } else if ((m = line.match(/^[-*]\s+(.+)$/))) {
@@ -154,7 +165,7 @@ export function parseScale(src: string): Scale | null {
       let points: number[] | null = null
       const arrow = body.lastIndexOf("=>")
       if (arrow !== -1) {
-        const parsed = splitPipes(body.slice(arrow + 2)).map(Number)
+        const parsed = splitPipes(body.slice(arrow + 2)).map(num)
         if (parsed.length > 0 && parsed.every((n) => !Number.isNaN(n))) {
           points = parsed
           body = body.slice(0, arrow).trim()
@@ -312,7 +323,7 @@ function buildScoring(scale: Scale): HTMLElement {
     result.replaceChildren()
     result.hidden = false
     result.dataset.color = band?.color ?? "zolty"
-    result.appendChild(el("div", "mr-skala-score", `Wynik: ${score} / ${max} pkt`))
+    result.appendChild(el("div", "mr-skala-score", `Wynik: ${fmtScore(score)} / ${fmtScore(max)} pkt`))
     if (band) {
       const label = el("div", "mr-skala-band")
       appendRich(label, band.label)
