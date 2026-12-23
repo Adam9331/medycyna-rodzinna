@@ -1,10 +1,34 @@
 ---
 publish: true
 created: 2026-08-26T01:53:08.269Z
-modified: 2026-08-28T07:53:16.309Z
-published: 2026-08-28T07:53:16.309Z
+modified: 2026-12-22T23:20:37.627Z
+published: 2026-12-22T23:20:37.627Z
 password: __PREMIUM_PASSWORD__
 ---
+
+## Powiązania
+
+[[HUS]]
+[[Nadciśnienie tętnicze u dzieci moje]]
+[[Niedobór wzrostu u dzieci]]
+[[Nowotwory u dzieci Albrecht#objawy nefroblastoma willmsa]]
+[[Wielotorbielowatość nerek]]
+[[Witamina D suplementacja]]
+[[Zapalenie naczyń IgA]]
+[[moczenie mimowolne]]
+[[zespół Fanconiego]]
+
+#powtórki
+
+```badanie
+tytul: Badanie fizykalne
+grupa: Akcja serca
+- miarowa | Czynność serca miarowa, tony czyste.
+- niemiarowa | Czynność serca niemiarowa.
+grupa: Neurologiczne [wiele]
+- bez ubytków | Badanie neurologiczne bez ubytków ogniskowych.
+- Babiński | Dodatni objaw Babińskiego.
+```
 
 #powtórki #gp/pediatria
 
@@ -46,7 +70,7 @@ password: __PREMIUM_PASSWORD__
 
 - u dzieci do 5 rż → wady wrodzone nerek/uropatia zaporowa
 - u dzieci starszych choroby dziedziczne/metaboliczne,nabyte
-- czynnikiem ryzyka jest [[Nadciśnienie tętnicze u dzieci]]
+- czynnikiem ryzyka jest [[Nadciśnienie tętnicze u dzieci moje]]
 
 ### Jakie badania zlecić ?
 
@@ -78,7 +102,7 @@ Anemia spowodowana jest
 
 ### Nadciśnienie tętnicze
 
-- już we wczesny stadium PCHN (→ [[Nadciśnienie tętnicze u dzieci]])
+- już we wczesny stadium PCHN (→ [[Nadciśnienie tętnicze u dzieci moje]])
 - Leczenie : Inhibitory konwertazy angiotensyny i blokery receptora angiotensyny, hamując oś , wykazują działanie nefroprotekcyjne.
 - . Oprócz leków hamujących RAA stosowane są najczęściej blokery kanału wapniowego ([amlodypina](https://indeks.mp.pl/leki/subst.php?id=87)), β- i α-blokery oraz diuretyki.
 
@@ -153,7 +177,7 @@ W przypadku **nastolatków**, zapotrzebowanie kaloryczne może być wyższe i wy
 - uszkodznie kłebuszków przez procesy autoimmunologicznie
 - **częsta** **przyczyna** **PCHN**
   nefropatia IgA/toczeń/błonistwo-rozplamowe KZN,FSGS
-  [[Zapalenie naczyń IgA]]
+  [[Pediatria/Zapalenie naczyń IgA]]
 
 ### Inne przyczny
 

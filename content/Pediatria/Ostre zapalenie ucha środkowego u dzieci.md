@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-12-23T05:37:02.202Z
-modified: 2026-12-23T05:43:18.371Z
-published: 2026-12-23T05:43:18.371Z
+modified: 2026-12-23T06:09:58.638Z
+published: 2026-12-23T06:09:58.638Z
 ---
 
 ## Powiązania
@@ -338,7 +338,7 @@ nazwa: Zinnat 250 mg/5 ml granulat do sporządzania zawiesiny doustnej
 substancja: aksetyl cefuroksymu
 substancja_en: cefuroxime
 typ: Rp
-dawkowanie: **15 mg/kg mc. 2 razy dziennie** (30 mg/kg mc./dobę), maks. **250 mg na dawkę**. Od 3. miesiąca życia
+dawkowanie: dawkowanie: **15 mg/kg mc. 2 razy dziennie** (30 mg/kg mc./dobę), maks. **250 mg na dawkę** (500 mg na dobę). Od 3. miesiąca życia
 dawkowanie_recepty: według masy ciała, 2 razy dziennie co 12 godzin przez 10 dni
 kalkulator: true
 tryb: mg/kg/dobe
