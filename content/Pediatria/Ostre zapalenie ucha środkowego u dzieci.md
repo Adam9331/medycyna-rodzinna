@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-12-23T05:37:02.202Z
-modified: 2026-12-24T09:13:27.004Z
-published: 2026-12-24T09:13:27.004Z
+modified: 2026-12-24T09:17:01.005Z
+published: 2026-12-24T09:17:01.005Z
 ---
 
 ## Powiązania
@@ -489,9 +489,10 @@ nazwa: Augmentin 875 mg + 125 mg tabl. powl.
 substancja: amoksycylina + kwas klawulanowy
 substancja_en: amoxicillin clavulanic acid
 typ: Rp
-dawkowanie: Dzieci **≥ 40 kg**: **1 tabletka co 12 h** przez 10 dni
+dawkowanie: **1 tabletka co 12 h** przez 10 dni
 dawkowanie_recepty: 1 tabletka 2 razy dziennie co 12 godzin przez 10 dni
 informacje: Najważniejsze dla POZ
+- Dzieci **≥ 40 kg**
 - **Brak poprawy po 48–72 h** leczenia amoksycyliną albo antybiotyk w ostatnich 30 dniach
 - Przyjmować **na początku posiłku**, bo lepiej się wchłania i rzadziej powoduje nudności
 - Najczęstsze działania niepożądane: biegunka, kandydoza

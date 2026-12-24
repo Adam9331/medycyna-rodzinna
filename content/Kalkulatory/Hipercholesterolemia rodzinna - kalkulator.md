@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-12-24T09:41:39.075Z
-modified: 2026-12-24T09:42:55.847Z
-published: 2026-12-24T09:42:55.847Z
+modified: 2026-12-24T09:58:34.326Z
+published: 2026-12-24T09:58:34.326Z
 ---
 
 ## Powiązania
@@ -12,6 +12,9 @@ published: 2026-12-24T09:42:55.847Z
 Kryteria **Dutch Lipid Clinic Network** oceniają prawdopodobieństwo **heterozygotycznej hipercholesterolemii rodzinnej (HeFH)** u **dorosłych**.
 
 ## Kalkulator
+
+- krewni I.stopnia (1 wtecz) (**rodzice**,**rodzeństwo**,**dzieci** )
+- **przedwczesna** choroba sercowo-naczyniowa 55 ♂ mężczyzna / 60 ♀ kobieta
 
 ```skala
 skala: Kryteria DLCN – heterozygotyczna hipercholesterolemia rodzinna
