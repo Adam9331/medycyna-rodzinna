@@ -69,3 +69,14 @@ wiersz M: 3 | 9
 wynik 0-4: Niskie | Opis. | zielony
 wynik 5-9: Wyższe | Opis. | zolty
 ```
+
+### Pytania warunkowe
+
+Pokazują się i liczą tylko przy danej odpowiedzi na wcześniejsze pytanie. Warunek kończy następna `grupa:` albo `jesli: koniec`.
+
+````text
+pytanie: Główny objaw [Ból | Duszność] => 0 | 10
+jesli: Główny objaw = Ból
+pytanie: Ból uciskowy [Nie | Tak]
+jesli: koniec
+````

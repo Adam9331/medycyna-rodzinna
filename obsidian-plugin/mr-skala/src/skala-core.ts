@@ -60,8 +60,16 @@
 // - ostatnia grupa = kolumny tabeli; pozostałe grupy (po przecinku) = opis wiersza
 // - pytania zaczynają się od "pytanie:" (nie od "-"), więc starsza wersja skryptu
 //   pokaże zwykły kod, a nie błędną sumę punktów
+//
+// PYTANIA WARUNKOWE – pokazują się i liczą tylko przy danej odpowiedzi:
+//
+//   pytanie: Główny objaw [Ból | Duszność] => 0 | 10
+//   jesli: Główny objaw = Ból
+//   pytanie: Ból uciskowy [Nie | Tak]
+//   jesli: koniec                 (warunek kończy też następna "grupa:")
 
-type Question = { text: string; options: string[]; points: number[]; axis?: number }
+type Question = { text: string; options: string[]; points: number[]; axis?: number; cond?: Cond }
+type Cond = { q: number; opt: number }
 type Axis = { name: string; buckets: { label: string; min: number; max: number }[] }
 type Band = { min: number; max: number; label: string; desc: string; color: string }
 type Criterion = { label: string; min: number | null; items: string[] }
@@ -146,6 +154,7 @@ export function parseScale(src: string): Scale | null {
   let defaultOptions: string[] = ["Tak", "Nie"]
   let curDx: Diagnosis | null = null
   let curCrit: Criterion | null = null
+  let cond: Cond | undefined
 
   const ensureDx = (): Diagnosis => {
     if (!curDx) {
@@ -177,7 +186,13 @@ export function parseScale(src: string): Scale | null {
       scale.source = m[1].trim()
     } else if ((m = line.match(/^jednostka\s*:\s*(.+)$/i))) {
       scale.unit = m[1].trim()
+    } else if ((m = line.match(/^je(?:s|ś)li\s*:\s*(.+)$/i))) {
+      const [qText, optText] = m[1].split("=").map(tableKey)
+      const q = scale.questions.findIndex((x) => tableKey(x.text) === qText)
+      const opt = q >= 0 ? scale.questions[q].options.findIndex((o) => tableKey(o) === optText) : -1
+      cond = opt >= 0 ? { q, opt } : undefined
     } else if ((m = line.match(/^grupa\s*:\s*(.+)$/i))) {
+      cond = undefined
       const [name, ...rest] = splitPipes(m[1])
       const buckets = rest.map(parseBucket).filter((b): b is NonNullable<typeof b> => b !== null)
       scale.axes.push({ name, buckets })
@@ -236,7 +251,7 @@ export function parseScale(src: string): Scale | null {
       }
       const finalPoints = options.map((_, i) => (points && points[i] !== undefined ? points[i] : i))
       const axis = scale.axes.length > 0 ? scale.axes.length - 1 : undefined
-      scale.questions.push({ text: body, options, points: finalPoints, axis })
+      scale.questions.push({ text: body, options, points: finalPoints, axis, cond })
     }
   }
 
@@ -304,7 +319,10 @@ function printScale(root: HTMLElement, title: string, blank: boolean) {
     if (!blank && src[i]?.checked) d.setAttribute("checked", "")
     else d.removeAttribute("checked")
   })
-  if (blank) clone.classList.add("mr-skala--blank")
+  if (blank) {
+    clone.classList.add("mr-skala--blank")
+    clone.querySelectorAll<HTMLElement>("fieldset[hidden]").forEach((f) => (f.hidden = false))
+  }
 
   const iframe = document.createElement("iframe")
   iframe.setAttribute("aria-hidden", "true")
@@ -338,6 +356,13 @@ function buildScoring(scale: Scale): HTMLElement {
   const id = `mr-skala-${++uid}`
   const root = el("div", "mr-skala")
   const answers: (number | null)[] = scale.questions.map(() => null)
+  const picked: (number | null)[] = scale.questions.map(() => null)
+  const qEls: HTMLElement[] = []
+  const numEls: HTMLElement[] = []
+  const isShown = (i: number) => {
+    const c = scale.questions[i].cond
+    return !c || picked[c.q] === c.opt
+  }
   const max = maxScore(scale)
 
   if (scale.title) root.appendChild(el("h3", "mr-skala-title", scale.title))
@@ -363,8 +388,20 @@ function buildScoring(scale: Scale): HTMLElement {
   const status = el("p", "mr-skala-status")
 
   function update() {
+    let total = 0
+    scale.questions.forEach((_q, i) => {
+      const shown = isShown(i)
+      qEls[i].hidden = !shown
+      if (shown) {
+        numEls[i].textContent = `${++total}.`
+        return
+      }
+      // ukryte pytanie nie może wpływać na wynik
+      answers[i] = null
+      picked[i] = null
+      qEls[i].querySelectorAll<HTMLInputElement>("input[type=radio]").forEach((r) => (r.checked = false))
+    })
     const done = answers.filter((a) => a !== null).length
-    const total = answers.length
     bar.style.width = `${(done / total) * 100}%`
     if (done < total) {
       status.textContent = `Odpowiedziano na ${done} z ${total} pytań`
@@ -413,6 +450,7 @@ function buildScoring(scale: Scale): HTMLElement {
     reset.type = "button"
     reset.addEventListener("click", () => {
       answers.fill(null)
+      picked.fill(null)
       form.querySelectorAll<HTMLInputElement>("input[type=radio]").forEach((r) => (r.checked = false))
       update()
       root.scrollIntoView({ behavior: "smooth", block: "start" })
@@ -423,7 +461,10 @@ function buildScoring(scale: Scale): HTMLElement {
   scale.questions.forEach((q, qi) => {
     const fs = el("fieldset", "mr-skala-q")
     const legend = el("legend", "mr-skala-q-text")
-    legend.appendChild(el("span", "mr-skala-q-num", `${qi + 1}.`))
+    const numEl = el("span", "mr-skala-q-num", `${qi + 1}.`)
+    legend.appendChild(numEl)
+    qEls[qi] = fs
+    numEls[qi] = numEl
     appendRich(legend, ` ${q.text}`)
     fs.appendChild(legend)
 
@@ -436,6 +477,7 @@ function buildScoring(scale: Scale): HTMLElement {
       input.value = String(oi)
       input.addEventListener("change", () => {
         answers[qi] = q.points[oi]
+        picked[qi] = oi
         update()
       })
       wrap.appendChild(input)

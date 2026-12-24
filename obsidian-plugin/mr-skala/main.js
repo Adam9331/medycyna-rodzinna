@@ -75,6 +75,7 @@ function parseScale(src) {
   let defaultOptions = ["Tak", "Nie"];
   let curDx = null;
   let curCrit = null;
+  let cond;
   const ensureDx = () => {
     if (!curDx) {
       curDx = {
@@ -103,7 +104,13 @@ function parseScale(src) {
       scale.source = m[1].trim();
     } else if (m = line.match(/^jednostka\s*:\s*(.+)$/i)) {
       scale.unit = m[1].trim();
+    } else if (m = line.match(/^je(?:s|ś)li\s*:\s*(.+)$/i)) {
+      const [qText, optText] = m[1].split("=").map(tableKey);
+      const q = scale.questions.findIndex((x) => tableKey(x.text) === qText);
+      const opt = q >= 0 ? scale.questions[q].options.findIndex((o) => tableKey(o) === optText) : -1;
+      cond = opt >= 0 ? { q, opt } : void 0;
     } else if (m = line.match(/^grupa\s*:\s*(.+)$/i)) {
+      cond = void 0;
       const [name, ...rest] = splitPipes(m[1]);
       const buckets = rest.map(parseBucket).filter((b) => b !== null);
       scale.axes.push({ name, buckets });
@@ -162,7 +169,7 @@ function parseScale(src) {
       }
       const finalPoints = options.map((_, i) => points && points[i] !== void 0 ? points[i] : i);
       const axis = scale.axes.length > 0 ? scale.axes.length - 1 : void 0;
-      scale.questions.push({ text: body, options, points: finalPoints, axis });
+      scale.questions.push({ text: body, options, points: finalPoints, axis, cond });
     }
   }
   scale.diagnoses = scale.diagnoses.filter((d) => d.criteria.some((c) => c.items.length > 0));
@@ -218,7 +225,10 @@ function printScale(root, title, blank) {
     if (!blank && ((_a = src[i]) == null ? void 0 : _a.checked)) d.setAttribute("checked", "");
     else d.removeAttribute("checked");
   });
-  if (blank) clone.classList.add("mr-skala--blank");
+  if (blank) {
+    clone.classList.add("mr-skala--blank");
+    clone.querySelectorAll("fieldset[hidden]").forEach((f) => f.hidden = false);
+  }
   const iframe = document.createElement("iframe");
   iframe.setAttribute("aria-hidden", "true");
   iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
@@ -247,6 +257,13 @@ function buildScoring(scale) {
   const id = `mr-skala-${++uid}`;
   const root = el("div", "mr-skala");
   const answers = scale.questions.map(() => null);
+  const picked = scale.questions.map(() => null);
+  const qEls = [];
+  const numEls = [];
+  const isShown = (i) => {
+    const c = scale.questions[i].cond;
+    return !c || picked[c.q] === c.opt;
+  };
   const max = maxScore(scale);
   if (scale.title) root.appendChild(el("h3", "mr-skala-title", scale.title));
   if (scale.desc) root.appendChild(el("p", "mr-skala-desc", scale.desc));
@@ -266,8 +283,19 @@ function buildScoring(scale) {
   const status = el("p", "mr-skala-status");
   function update() {
     var _a;
+    let total = 0;
+    scale.questions.forEach((_q, i) => {
+      const shown = isShown(i);
+      qEls[i].hidden = !shown;
+      if (shown) {
+        numEls[i].textContent = `${++total}.`;
+        return;
+      }
+      answers[i] = null;
+      picked[i] = null;
+      qEls[i].querySelectorAll("input[type=radio]").forEach((r) => r.checked = false);
+    });
     const done = answers.filter((a) => a !== null).length;
-    const total = answers.length;
     bar.style.width = `${done / total * 100}%`;
     if (done < total) {
       status.textContent = `Odpowiedziano na ${done} z ${total} pyta\u0144`;
@@ -316,6 +344,7 @@ function buildScoring(scale) {
     reset.type = "button";
     reset.addEventListener("click", () => {
       answers.fill(null);
+      picked.fill(null);
       form.querySelectorAll("input[type=radio]").forEach((r) => r.checked = false);
       update();
       root.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -325,7 +354,10 @@ function buildScoring(scale) {
   scale.questions.forEach((q, qi) => {
     const fs = el("fieldset", "mr-skala-q");
     const legend = el("legend", "mr-skala-q-text");
-    legend.appendChild(el("span", "mr-skala-q-num", `${qi + 1}.`));
+    const numEl = el("span", "mr-skala-q-num", `${qi + 1}.`);
+    legend.appendChild(numEl);
+    qEls[qi] = fs;
+    numEls[qi] = numEl;
     appendRich(legend, ` ${q.text}`);
     fs.appendChild(legend);
     const opts = el("div", "mr-skala-options");
@@ -337,6 +369,7 @@ function buildScoring(scale) {
       input.value = String(oi);
       input.addEventListener("change", () => {
         answers[qi] = q.points[oi];
+        picked[qi] = oi;
         update();
       });
       wrap.appendChild(input);
