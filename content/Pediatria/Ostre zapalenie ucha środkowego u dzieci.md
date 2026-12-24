@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-12-23T05:37:02.202Z
-modified: 2026-12-23T06:09:58.638Z
-published: 2026-12-23T06:09:58.638Z
+modified: 2026-12-24T09:13:27.004Z
+published: 2026-12-24T09:13:27.004Z
 ---
 
 ## Powiązania
@@ -399,10 +399,11 @@ nazwa: Ospamox 1000 mg tabl. powl.
 substancja: amoksycylina
 substancja_en: amoxicillin
 typ: Rp
-dawkowanie: Dzieci **≥ 40 kg**: **1,5–2 g co 12 h** (1½–2 tabletki 2 razy dziennie). Przez 10 dni przy ciężkim przebiegu, 5–7 dni przy łagodnym przebiegu
+dawkowanie:  **1,5–2 g co 12 h** (1½–2 tabletki 2 razy dziennie). Przez 10 dni przy ciężkim przebiegu, 5–7 dni przy łagodnym przebiegu
 dawkowanie_recepty: 2 tabletki 2 razy dziennie co 12 godzin przez 7 dni
 informacje: Najważniejsze dla POZ
 - **Lek 1. rzutu w OZUŚ**
+- Dzieci **≥ 40 kg**:
 - Tabletki mają linię podziału, więc można podać 1½ tabletki (1,5 g)
 - Gdy pacjent ma trudności z połykaniem, zamiast tego podaj **tabletki do sporządzania zawiesiny** (np. Duomox 1000 mg), które rozpuszcza się w wodzie
 - Można przyjmować z posiłkiem lub bez
@@ -414,9 +415,10 @@ nazwa: Zinnat 500 mg tabl. powl.
 substancja: aksetyl cefuroksymu
 substancja_en: cefuroxime
 typ: Rp
-dawkowanie: Dzieci **≥ 40 kg**: **500 mg co 12 h** przez 10 dni
+dawkowanie: **500 mg co 12 h** przez 10 dni
 dawkowanie_recepty: 1 tabletka 2 razy dziennie co 12 godzin przez 10 dni
 informacje: Najważniejsze dla POZ
+- Dzieci **≥ 40 kg**
 - Wybór przy **nienatychmiastowej** alergii na penicyliny
 - **Nie podawaj** po reakcji natychmiastowej (anafilaksja, pokrzywka, obrzęk naczynioruchowy)
 - Przyjmować **z posiłkiem**, bo lepiej się wchłania
@@ -428,9 +430,10 @@ nazwa: Klacid 500 mg tabl. powl.
 substancja: klarytromycyna
 substancja_en: clarithromycin
 typ: Rp
-dawkowanie: Dzieci **≥ 40 kg**: **250–500 mg co 12 h** przez 10 dni
+dawkowanie:  **250–500 mg co 12 h** przez 10 dni
 dawkowanie_recepty: 1 tabletka 2 razy dziennie co 12 godzin przez 10 dni
 informacje: Najważniejsze dla POZ
+-  Dzieci **≥ 40 kg**:
 - Wybór przy **natychmiastowej** alergii na penicyliny
 - Mniejsza moc to **Klacid 250 mg tabl. powl.**, 1 tabletka co 12 h
 - **Wydłuża QT**. Silny inhibitor **CYP3A4**: nie łącz ze statynami (simwastatyna, lowastatyna), kolchicyną ani pochodnymi sporyszu
