@@ -43,8 +43,26 @@
 // - "wszystkie" = trzeba spełnić każdą pozycję; "min N" = co najmniej N pozycji
 // - rozpoznanie jest spełnione, gdy spełnione są wszystkie jego kryteria
 // - można podać kilka rozpoznań (każde zaczyna się od "rozpoznanie: ...")
+//
+// TRYB TABELI (np. RF-CL) – wynik nie jest sumą punktów, tylko wartością z tabeli:
+//
+//   skala: RF-CL
+//   jednostka: %
+//   grupa: Płeć | K=0 | M=1
+//   pytanie: Płeć [Kobieta | Mężczyzna]
+//   grupa: Czynniki ryzyka | 0-1 | 2-3 | 4-5
+//   pytanie: Cukrzyca [Nie | Tak]
+//   wiersz K: 0 | 1 | 2
+//   wiersz M: 1 | 2 | 5
+//   wynik 0-5: Bardzo niskie | Opis | zielony
+//
+// - punkty z pytań w grupie sumują się i wybierają przedział („etykieta=zakres” albo sam zakres)
+// - ostatnia grupa = kolumny tabeli; pozostałe grupy (po przecinku) = opis wiersza
+// - pytania zaczynają się od "pytanie:" (nie od "-"), więc starsza wersja skryptu
+//   pokaże zwykły kod, a nie błędną sumę punktów
 
-type Question = { text: string; options: string[]; points: number[] }
+type Question = { text: string; options: string[]; points: number[]; axis?: number }
+type Axis = { name: string; buckets: { label: string; min: number; max: number }[] }
 type Band = { min: number; max: number; label: string; desc: string; color: string }
 type Criterion = { label: string; min: number | null; items: string[] }
 type Diagnosis = {
@@ -63,6 +81,9 @@ type Scale = {
   questions: Question[]
   bands: Band[]
   diagnoses: Diagnosis[]
+  axes: Axis[]
+  rows: Map<string, number[]>
+  unit: string
 }
 
 const DEFAULT_NOTE =
@@ -87,6 +108,28 @@ function splitPipes(s: string): string[] {
     .filter((x) => x.length > 0)
 }
 
+function tableKey(s: string): string {
+  return s.trim().toLowerCase().replace(/[–—]/g, "-").replace(/\s+/g, " ")
+}
+
+// „0-1”, „2” albo „K=0” -> przedział z etykietą
+function parseBucket(token: string) {
+  const eq = token.lastIndexOf("=")
+  const label = (eq >= 0 ? token.slice(0, eq) : token).trim()
+  const m = token.slice(eq + 1).trim().match(/^(\d+)(?:\s*[-–—]\s*(\d+))?$/)
+  return m ? { label, min: Number(m[1]), max: Number(m[2] ?? m[1]) } : null
+}
+
+// wartość z tabeli dla sum punktów w grupach; null = brak w tabeli
+function lookup(scale: Scale, sums: number[]): { value: number | null; labels: string[] } {
+  const idx = scale.axes.map((a, i) => a.buckets.findIndex((b) => sums[i] >= b.min && sums[i] <= b.max))
+  const labels = scale.axes.map((a, i) => a.buckets[idx[i]]?.label ?? "?")
+  if (idx.includes(-1)) return { value: null, labels }
+  const row = scale.rows.get(labels.slice(0, -1).map(tableKey).join("|"))
+  const value = row?.[idx[idx.length - 1]]
+  return { value: value === undefined || Number.isNaN(value) ? null : value, labels }
+}
+
 export function parseScale(src: string): Scale | null {
   const scale: Scale = {
     title: "",
@@ -96,6 +139,9 @@ export function parseScale(src: string): Scale | null {
     questions: [],
     bands: [],
     diagnoses: [],
+    axes: [],
+    rows: new Map(),
+    unit: "",
   }
   let defaultOptions: string[] = ["Tak", "Nie"]
   let curDx: Diagnosis | null = null
@@ -129,6 +175,14 @@ export function parseScale(src: string): Scale | null {
       scale.note = m[1].trim()
     } else if ((m = line.match(/^(?:zrodlo|źródło)\s*:\s*(.+)$/i))) {
       scale.source = m[1].trim()
+    } else if ((m = line.match(/^jednostka\s*:\s*(.+)$/i))) {
+      scale.unit = m[1].trim()
+    } else if ((m = line.match(/^grupa\s*:\s*(.+)$/i))) {
+      const [name, ...rest] = splitPipes(m[1])
+      const buckets = rest.map(parseBucket).filter((b): b is NonNullable<typeof b> => b !== null)
+      scale.axes.push({ name, buckets })
+    } else if ((m = line.match(/^wiersz\s+([^:]+):\s*(.+)$/i))) {
+      scale.rows.set(m[1].split(",").map(tableKey).join("|"), splitPipes(m[2]).map(num))
     } else if ((m = line.match(/^rozpoznanie\s*:\s*(.+)$/i))) {
       curDx = null
       curCrit = null
@@ -160,7 +214,7 @@ export function parseScale(src: string): Scale | null {
       pushBand(scale, num(m[1]), num(m[1]), m[2])
     } else if (curCrit && (m = line.match(/^[-*]\s+(.+)$/))) {
       curCrit.items.push(m[1].trim())
-    } else if ((m = line.match(/^[-*]\s+(.+)$/))) {
+    } else if ((m = line.match(/^(?:[-*]\s+|pytanie\s*:\s*)(.+)$/i))) {
       let body = m[1]
       let points: number[] | null = null
       const arrow = body.lastIndexOf("=>")
@@ -181,7 +235,8 @@ export function parseScale(src: string): Scale | null {
         }
       }
       const finalPoints = options.map((_, i) => (points && points[i] !== undefined ? points[i] : i))
-      scale.questions.push({ text: body, options, points: finalPoints })
+      const axis = scale.axes.length > 0 ? scale.axes.length - 1 : undefined
+      scale.questions.push({ text: body, options, points: finalPoints, axis })
     }
   }
 
@@ -317,13 +372,31 @@ function buildScoring(scale: Scale): HTMLElement {
       return
     }
     status.textContent = `Odpowiedziano na wszystkie pytania (${total})`
-    const score = answers.reduce<number>((s, a) => s + (a ?? 0), 0)
+    let score = answers.reduce<number>((s, a) => s + (a ?? 0), 0)
+    let details = ""
+    if (scale.axes.length > 0) {
+      const sums = scale.axes.map(() => 0)
+      scale.questions.forEach((q, i) => (sums[q.axis ?? 0] += answers[i] ?? 0))
+      const found = lookup(scale, sums)
+      details = scale.axes.map((a, i) => `${a.name}: ${found.labels[i]}`).join(" · ")
+      if (found.value === null) {
+        result.replaceChildren(el("p", "mr-skala-band-desc", `Brak wartości w tabeli (${details}).`))
+        result.hidden = false
+        result.dataset.color = "zolty"
+        return
+      }
+      score = found.value
+    }
     const band = scale.bands.find((b) => score >= b.min && score <= b.max)
 
     result.replaceChildren()
     result.hidden = false
     result.dataset.color = band?.color ?? "zolty"
-    result.appendChild(el("div", "mr-skala-score", `Wynik: ${fmtScore(score)} / ${fmtScore(max)} pkt`))
+    const scoreText = details
+      ? `Wynik: ${fmtScore(score)}${scale.unit}`
+      : `Wynik: ${fmtScore(score)} / ${fmtScore(max)} pkt`
+    result.appendChild(el("div", "mr-skala-score", scoreText))
+    if (details) result.appendChild(el("p", "mr-skala-band-desc", details))
     if (band) {
       const label = el("div", "mr-skala-band")
       appendRich(label, band.label)

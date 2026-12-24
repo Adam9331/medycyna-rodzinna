@@ -46,3 +46,26 @@ wskazowka: Dodatkowa uwaga.
 zrodlo: Autor, rok
 ```
 
+
+## Tryb tabeli (np. RF-CL)
+
+Wynik to wartość odczytana z tabeli, a nie suma punktów.
+
+- `grupa: Nazwa | 0-1 | 2-3` – przedziały sumy punktów z pytań w grupie (`K=0` = etykieta i wartość)
+- `pytanie:` zamiast `-` (starsza wersja pluginu pokaże wtedy kod zamiast błędnego wyniku)
+- ostatnia grupa = kolumny; `wiersz etykieta, etykieta: a | b | c` = wiersze
+- `jednostka:` dopisek do wyniku, np. `%`
+
+```skala
+skala: Nazwa tabeli
+jednostka: %
+grupa: Płeć | K=0 | M=1
+pytanie: Płeć [Kobieta | Mężczyzna]
+grupa: Czynniki ryzyka | 0 | 1-2
+pytanie: Czynnik 1 [Nie | Tak]
+pytanie: Czynnik 2 [Nie | Tak]
+wiersz K: 1 | 5
+wiersz M: 3 | 9
+wynik 0-4: Niskie | Opis. | zielony
+wynik 5-9: Wyższe | Opis. | zolty
+```

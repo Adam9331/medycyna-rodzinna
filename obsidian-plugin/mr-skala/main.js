@@ -38,6 +38,27 @@ function fmtScore(n) {
 function splitPipes(s) {
   return s.split("|").map((x) => x.trim()).filter((x) => x.length > 0);
 }
+function tableKey(s) {
+  return s.trim().toLowerCase().replace(/[–—]/g, "-").replace(/\s+/g, " ");
+}
+function parseBucket(token) {
+  var _a;
+  const eq = token.lastIndexOf("=");
+  const label = (eq >= 0 ? token.slice(0, eq) : token).trim();
+  const m = token.slice(eq + 1).trim().match(/^(\d+)(?:\s*[-–—]\s*(\d+))?$/);
+  return m ? { label, min: Number(m[1]), max: Number((_a = m[2]) != null ? _a : m[1]) } : null;
+}
+function lookup(scale, sums) {
+  const idx = scale.axes.map((a, i) => a.buckets.findIndex((b) => sums[i] >= b.min && sums[i] <= b.max));
+  const labels = scale.axes.map((a, i) => {
+    var _a, _b;
+    return (_b = (_a = a.buckets[idx[i]]) == null ? void 0 : _a.label) != null ? _b : "?";
+  });
+  if (idx.includes(-1)) return { value: null, labels };
+  const row = scale.rows.get(labels.slice(0, -1).map(tableKey).join("|"));
+  const value = row == null ? void 0 : row[idx[idx.length - 1]];
+  return { value: value === void 0 || Number.isNaN(value) ? null : value, labels };
+}
 function parseScale(src) {
   const scale = {
     title: "",
@@ -46,7 +67,10 @@ function parseScale(src) {
     source: "",
     questions: [],
     bands: [],
-    diagnoses: []
+    diagnoses: [],
+    axes: [],
+    rows: /* @__PURE__ */ new Map(),
+    unit: ""
   };
   let defaultOptions = ["Tak", "Nie"];
   let curDx = null;
@@ -77,6 +101,14 @@ function parseScale(src) {
       scale.note = m[1].trim();
     } else if (m = line.match(/^(?:zrodlo|źródło)\s*:\s*(.+)$/i)) {
       scale.source = m[1].trim();
+    } else if (m = line.match(/^jednostka\s*:\s*(.+)$/i)) {
+      scale.unit = m[1].trim();
+    } else if (m = line.match(/^grupa\s*:\s*(.+)$/i)) {
+      const [name, ...rest] = splitPipes(m[1]);
+      const buckets = rest.map(parseBucket).filter((b) => b !== null);
+      scale.axes.push({ name, buckets });
+    } else if (m = line.match(/^wiersz\s+([^:]+):\s*(.+)$/i)) {
+      scale.rows.set(m[1].split(",").map(tableKey).join("|"), splitPipes(m[2]).map(num));
     } else if (m = line.match(/^rozpoznanie\s*:\s*(.+)$/i)) {
       curDx = null;
       curCrit = null;
@@ -108,7 +140,7 @@ function parseScale(src) {
       pushBand(scale, num(m[1]), num(m[1]), m[2]);
     } else if (curCrit && (m = line.match(/^[-*]\s+(.+)$/))) {
       curCrit.items.push(m[1].trim());
-    } else if (m = line.match(/^[-*]\s+(.+)$/)) {
+    } else if (m = line.match(/^(?:[-*]\s+|pytanie\s*:\s*)(.+)$/i)) {
       let body = m[1];
       let points = null;
       const arrow = body.lastIndexOf("=>");
@@ -129,7 +161,8 @@ function parseScale(src) {
         }
       }
       const finalPoints = options.map((_, i) => points && points[i] !== void 0 ? points[i] : i);
-      scale.questions.push({ text: body, options, points: finalPoints });
+      const axis = scale.axes.length > 0 ? scale.axes.length - 1 : void 0;
+      scale.questions.push({ text: body, options, points: finalPoints, axis });
     }
   }
   scale.diagnoses = scale.diagnoses.filter((d) => d.criteria.some((c) => c.items.length > 0));
@@ -242,12 +275,31 @@ function buildScoring(scale) {
       return;
     }
     status.textContent = `Odpowiedziano na wszystkie pytania (${total})`;
-    const score = answers.reduce((s, a) => s + (a != null ? a : 0), 0);
+    let score = answers.reduce((s, a) => s + (a != null ? a : 0), 0);
+    let details = "";
+    if (scale.axes.length > 0) {
+      const sums = scale.axes.map(() => 0);
+      scale.questions.forEach((q, i) => {
+        var _a2, _b;
+        return sums[(_a2 = q.axis) != null ? _a2 : 0] += (_b = answers[i]) != null ? _b : 0;
+      });
+      const found = lookup(scale, sums);
+      details = scale.axes.map((a, i) => `${a.name}: ${found.labels[i]}`).join(" \xB7 ");
+      if (found.value === null) {
+        result.replaceChildren(el("p", "mr-skala-band-desc", `Brak warto\u015Bci w tabeli (${details}).`));
+        result.hidden = false;
+        result.dataset.color = "zolty";
+        return;
+      }
+      score = found.value;
+    }
     const band = scale.bands.find((b) => score >= b.min && score <= b.max);
     result.replaceChildren();
     result.hidden = false;
     result.dataset.color = (_a = band == null ? void 0 : band.color) != null ? _a : "zolty";
-    result.appendChild(el("div", "mr-skala-score", `Wynik: ${fmtScore(score)} / ${fmtScore(max)} pkt`));
+    const scoreText = details ? `Wynik: ${fmtScore(score)}${scale.unit}` : `Wynik: ${fmtScore(score)} / ${fmtScore(max)} pkt`;
+    result.appendChild(el("div", "mr-skala-score", scoreText));
+    if (details) result.appendChild(el("p", "mr-skala-band-desc", details));
     if (band) {
       const label = el("div", "mr-skala-band");
       appendRich(label, band.label);
