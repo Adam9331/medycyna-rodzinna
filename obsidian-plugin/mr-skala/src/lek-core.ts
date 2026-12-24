@@ -223,7 +223,13 @@ function appendRich(parent: HTMLElement, text: string) {
   }
 }
 
-export async function copyText(text: string): Promise<boolean> {
+// do schowka trafia czysty tekst: bez ** (pogrubienie widać tylko na karcie)
+export function plainText(text: string): string {
+  return text.replace(/\*\*/g, "")
+}
+
+export async function copyText(raw: string): Promise<boolean> {
+  const text = plainText(raw)
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text)

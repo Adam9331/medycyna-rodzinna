@@ -707,7 +707,11 @@ function appendRich2(parent, text) {
     }
   }
 }
-async function copyText(text) {
+function plainText(text) {
+  return text.replace(/\*\*/g, "");
+}
+async function copyText(raw) {
+  const text = plainText(raw);
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text);
