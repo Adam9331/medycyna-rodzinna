@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-12-24T09:01:24.616Z
-modified: 2026-12-24T09:50:04.433Z
-published: 2026-12-24T09:50:04.433Z
+modified: 2026-12-24T10:06:14.165Z
+published: 2026-12-24T10:06:14.165Z
 ---
 
 ## Powiązania
@@ -88,9 +88,9 @@ etap: Drugie pobranie
 - **Niedoczynność tarczycy**, niedoczynność przysadki, źle wyrównana cukrzyca.
 - Choroby wątroby, nerek (zespół nerczycowy), choroby reumatyczne, infekcje.
 - **Anoreksja**, celiakia (mogą dać zarówno wysoki, jak i niski cholesterol).
-- **Leki**
+- **Leki** :
 
-> \[!!info] leki powodujące hipercholesterolemię
+> [!info] leki powodujące hipercholesterolemię
 >
 > - **retinoidy** stosowane w trądziku (szczególnie podnoszą TG).
 > - glikokortykosteroidy
@@ -184,7 +184,7 @@ etap: Drugie pobranie
 
 > [!note] Dotyczy wszystkich statyn
 >
-> - Dawki dla **heterozygotycznej FH**. Leczenie włącza i prowadzi **poradnia lipidowa**, zawsze razem z dietą.
+> - Dawki dla **heterozygotycznej FH**. Leczenie włącza i prowadzi **poradnilipidowa**, zawszem razem z dietą.
 > - Zaczynaj od najmniejszej dawki, zwiększaj **nie częściej niż co 4 tygodnie**.
 > - **Ból mięśni, osłabienie lub ciemny mocz** → odstaw lek i oznacz **CK**.
 > - **Przeciwwskazane** w ciąży, podczas karmienia piersią i w czynnej chorobie wątroby.
