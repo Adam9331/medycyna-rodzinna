@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-12-24T09:01:24.616Z
-modified: 2026-12-24T10:06:14.165Z
-published: 2026-12-24T10:06:14.165Z
+modified: 2026-12-24T10:24:17.954Z
+published: 2026-12-24T10:24:17.954Z
 ---
 
 ## Powiązania
@@ -149,6 +149,69 @@ etap: Drugie pobranie
 - Dieta praktycznie na nią nie wpływa.
 - U dziecka z wysoką Lp(a) **kontroluj pozostałe czynniki**: LDL, masę ciała, cukrzycę, narażenie na dym tytoniowy.
 - **Zbadaj Lp(a) u rodziców i rodzeństwa.**
+
+## Badanie fizykalne
+
+```badanie
+tytul: Badanie fizykalne – zaburzenia lipidowe u dziecka
+zestaw: Prawidłowe | stan dobry, BMI w normie, bez żółtaków, powieki czyste, rogówki czyste, bez rogowacenia ciemnego, serce prawidłowe, tętno udowe obecne, bez szmeru nad tętnicami, brzuch prawidłowy, narządy niepowiększone, tarczyca prawidłowa, bez obrzęków
+zestaw: Żółtaki – podejrzenie FH | stan dobry, BMI w normie, żółtaki ścięgna Achillesa, żółtaki łokci, bez rogowacenia ciemnego, tarczyca prawidłowa, bez obrzęków
+zestaw: Otyłość | stan dobry, otyłość, bez żółtaków, rogowacenie ciemne, tarczyca prawidłowa, bez obrzęków
+grupa: Stan ogólny
+- stan dobry | Stan ogólny dobry.
+- stan średni | Stan ogólny średni.
+grupa: Pomiary [wiele]
+- masa i wzrost | Masa ciała {} kg, wzrost {} cm.
+- BMI | BMI {} kg/m² ({} centyl).
+- RR | Ciśnienie tętnicze {} mmHg ({} centyl).
+- tętno | Tętno {} /min.
+grupa: Ocena masy ciała
+- niedowaga | Niedobór masy ciała (BMI <5. centyla).
+- BMI w normie | Masa ciała prawidłowa (BMI 5.–84. centyl).
+- nadwaga | Nadwaga (BMI 85.–94. centyl).
+- otyłość | Otyłość (BMI ≥95. centyla).
+grupa: Żółtaki [wiele] | Żółtaki: {}.
+- bez żółtaków | nieobecne (obejrzano ścięgna Achillesa, grzbiety rąk, łokcie, kolana, doły podkolanowe i pośladki)
+- żółtaki ścięgna Achillesa | ścięgna Achillesa
+- żółtaki ścięgien rąk | ścięgna prostowników palców rąk
+- żółtaki łokci | okolice łokci
+- żółtaki kolan | okolice kolan
+- żółtaki dołów podkolanowych | doły podkolanowe
+- żółtaki pośladków | pośladki
+- żółtaki wysiewne | drobne grudki wysiewne na tułowiu i kończynach
+- inna lokalizacja | {}
+grupa: Powieki
+- powieki czyste | Powieki bez kępek żółtych.
+- kępki żółte | Kępki żółte powiek.
+grupa: Rogówki
+- rogówki czyste | Rąbek starczy rogówki nieobecny.
+- rąbek rogówki | Obecny rąbek starczy rogówki.
+grupa: Rogowacenie ciemne
+- bez rogowacenia ciemnego | Bez cech rogowacenia ciemnego.
+- rogowacenie ciemne | Rogowacenie ciemne w okolicy karku i dołów pachowych.
+grupa: Serce
+- serce prawidłowe | Czynność serca miarowa, tony czyste, bez szmerów.
+- szmer nad sercem | Czynność serca miarowa, szmer skurczowy {}/6 w skali Levine'a, najgłośniejszy {}.
+grupa: Tętno na tętnicach udowych
+- tętno udowe obecne | Tętno na tętnicach udowych obecne, symetryczne.
+- tętno udowe osłabione | Tętno na tętnicach udowych osłabione.
+grupa: Tętnice szyjne
+- bez szmeru nad tętnicami | Bez szmeru nad tętnicami szyjnymi.
+- szmer nad tętnicami szyjnymi | Szmer nad tętnicami szyjnymi: {}.
+grupa: Brzuch
+- brzuch prawidłowy | Brzuch miękki, niebolesny.
+- ból w nadbrzuszu | Brzuch bolesny uciskowo w nadbrzuszu.
+grupa: Wątroba i śledziona [wiele]
+- narządy niepowiększone | Wątroba i śledziona niepowiększone.
+- wątroba powiększona | Wątroba powiększona, wystaje {} cm spod łuku żebrowego.
+- śledziona powiększona | Śledziona powiększona, wystaje {} cm spod łuku żebrowego.
+grupa: Tarczyca
+- tarczyca prawidłowa | Tarczyca niepowiększona, bez wyczuwalnych guzków.
+- wole | Tarczyca powiększona.
+grupa: Obrzęki
+- bez obrzęków | Bez obrzęków.
+- obrzęki | Obrzęki: {}.
+```
 
 ## Leczenie w poradni
 
