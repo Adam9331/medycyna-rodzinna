@@ -1,9 +1,16 @@
 ---
 publish: true
 created: 2026-12-27T10:38:24.858Z
-modified: 2026-12-27T10:49:11.746Z
-published: 2026-12-27T10:49:11.746Z
+modified: 2026-12-27T11:01:34.123Z
+published: 2026-12-27T11:01:34.123Z
 ---
+
+## Powiązania
+
+[[Leczenie depresji w POZ]]
+[[Myśli samobójcze w POZ]]
+
+#powtórki
 
 > [!summary] W pigułce
 >

@@ -1,9 +1,13 @@
 ---
 publish: true
 created: 2026-12-27T09:41:46.947Z
-modified: 2026-12-27T09:46:46.408Z
-published: 2026-12-27T09:46:46.408Z
+modified: 2026-12-27T11:01:30.715Z
+published: 2026-12-27T11:01:30.715Z
 ---
+
+## Powiązania
+
+#powtórki
 
 > [!summary] W pigułce
 >

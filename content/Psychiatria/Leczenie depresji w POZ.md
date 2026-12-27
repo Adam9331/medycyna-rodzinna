@@ -1,9 +1,16 @@
 ---
 publish: true
 created: 2026-12-20T15:05:57.107Z
-modified: 2026-12-27T10:47:02.005Z
-published: 2026-12-27T10:47:02.005Z
+modified: 2026-12-27T11:01:33.860Z
+published: 2026-12-27T11:01:33.860Z
 ---
+
+## Powiązania
+
+[[Depresja a choroby somatyczne]]
+[[PHQ-9]]
+
+#powtórki
 
 # Leczenie depresji w POZ: wybór leku, monitorowanie, czas leczenia
 
