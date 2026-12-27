@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-04-04T17:11:10.830Z
-modified: 2026-12-27T17:12:11.156Z
-published: 2026-12-27T17:12:11.156Z
+modified: 2026-12-27T17:24:58.284Z
+published: 2026-12-27T17:24:58.284Z
 ---
 
 ## Benzodiazepiny i „zetki” – czas działania i potencjał uzależniający
@@ -128,7 +128,7 @@ zrodlo: opracowanie własne na podstawie ASAM 2025 i schematów Ashton
 
 4. **Przed każdym krokiem zapytaj o objawy.** Gdy są wyraźne (lęk, drżenie, bezsenność, kołatanie serca), zostaw tę samą dawkę i oceń pacjenta ponownie za 1–2 tygodnie.
 
-## Przykład uzależneinie od alprazolamu
+## Przykład uzależnienie od alprazolamu
 
 **Przykład:** pacjent bierze alprazolam 1 mg na dobę. Według przelicznika Ashton 0,5 mg alprazolamu to ok. 10 mg diazepamu, więc wychodzi **20 mg diazepamu**.
 
