@@ -1,8 +1,8 @@
 ---
 publish: true
 created: 2026-12-20T15:05:57.107Z
-modified: 2026-12-20T15:00:23.712Z
-published: 2026-12-20T15:00:23.712Z
+modified: 2026-12-27T10:47:02.005Z
+published: 2026-12-27T10:47:02.005Z
 ---
 
 # Leczenie depresji w POZ: wybór leku, monitorowanie, czas leczenia
@@ -14,6 +14,8 @@ published: 2026-12-20T15:00:23.712Z
 > - **Całkowity brak efektu po 2 tygodniach** silnie zapowiada brak efektu później, więc można rozważyć wcześniejszą zmianę leku.
 > - Przed włączeniem leku **wyklucz chorobę dwubiegunową**. Przy cieniu wątpliwości kieruj do psychiatry.
 > - Leczenie podtrzymujące liczy się **od remisji**, a nie od pierwszej tabletki: po 1. epizodzie min. 6, a najlepiej **12 miesięcy**.
+
+[[Depresja a choroby somatyczne]]
 
 ## Dlaczego pacjenci odstawiają leki
 
