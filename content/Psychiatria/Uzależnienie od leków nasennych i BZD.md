@@ -1,9 +1,17 @@
 ---
 publish: true
 created: 2026-04-04T17:11:10.830Z
-modified: 2026-12-27T17:24:58.284Z
-published: 2026-12-27T17:24:58.284Z
+modified: 2026-12-27T17:53:17.523Z
+published: 2026-12-27T17:53:17.523Z
 ---
+
+## Powiązania
+
+[[Ryzyko-uzaleznienia-od-benzodiazepin]]
+[[Skala ryzyka uzależnienia od benzodiazepin]]
+[[Uzależnienie od leków w POZ]]
+
+#powtórki
 
 ## Benzodiazepiny i „zetki” – czas działania i potencjał uzależniający
 

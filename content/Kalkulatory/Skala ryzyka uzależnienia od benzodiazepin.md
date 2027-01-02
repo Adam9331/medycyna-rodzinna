@@ -1,9 +1,15 @@
 ---
 publish: true
 created: 2026-12-27T16:42:48.986Z
-modified: 2026-12-27T16:43:48.154Z
-published: 2026-12-27T16:43:48.154Z
+modified: 2026-12-27T17:53:17.160Z
+published: 2026-12-27T17:53:17.160Z
 ---
+
+## Powiązania
+
+[[Uzależnienie od leków w POZ]]
+
+#powtórki
 
 Skala (0–9 pkt) ocenia ryzyko uzależnienia u pacjenta przyjmującego **benzodiazepiny** i podaje orientacyjny **czas odstawiania leku**.
 

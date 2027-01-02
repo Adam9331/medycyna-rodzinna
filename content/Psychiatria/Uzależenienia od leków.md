@@ -1,9 +1,18 @@
 ---
 publish: true
 created: 2026-12-27T16:25:13.104Z
-modified: 2026-12-27T16:50:13.855Z
-published: 2026-12-27T16:50:13.855Z
+modified: 2026-12-27T17:53:17.364Z
+published: 2026-12-27T17:53:17.364Z
 ---
+
+## Powiązania
+
+[[Agresja i napady złości w POZ]]
+[[Depresja a choroby somatyczne]]
+[[Myśli samobójcze w POZ]]
+[[Uzależnienie od leków nasennych i BZD]]
+
+#powtórki
 
 > [!summary] W pigułce
 >
